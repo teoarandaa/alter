@@ -9,12 +9,14 @@ import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
 import Nav from "@/components/Nav";
 import Reveal from "@/components/Reveal";
+import Reviews from "@/components/Reviews";
 import ScrollText from "@/components/ScrollText";
 import { GUIDES } from "@/content/guides";
 import { DEFAULT_LOCALE, isLocale, localizedPath } from "@/i18n/locales";
 import { getDictionary, getI18n } from "@/i18n/server";
 import { illustration, type IllustrationName } from "@/lib/illustrations";
 import { PLATFORMS } from "@/lib/platforms";
+import { getReviews } from "@/lib/reviews";
 import { pageMetadata } from "@/lib/site";
 import { homeGraph } from "@/lib/structured-data";
 
@@ -132,6 +134,9 @@ export default async function Home() {
             </div>
           </div>
         </section>
+
+        {/* Opiniones: se editan en src/content/valoraciones.json */}
+        <Reviews reviews={getReviews()} t={t.reviews} />
 
         {/* Guías: contenido útil que Google posiciona y que enlaza con el buscador */}
         <section id="guias" className="bg-paper px-4 py-24 sm:px-6 sm:py-32">

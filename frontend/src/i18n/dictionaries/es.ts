@@ -86,6 +86,18 @@ const es = {
     finalCta: "Empezar a buscar",
   },
 
+  reviews: {
+    title: "Palabra de quien ya ahorra.",
+    intro: "Opiniones de personas que ya han encontrado de segunda mano lo que iban a comprar nuevo.",
+    stars: "{n} de 5 estrellas",
+    carousel: "Opiniones",
+    previous: "Opinión anterior",
+    next: "Opinión siguiente",
+    goTo: "Ir a la opinión {n}",
+    /** {brand} es la estrella y la palabra «Trustpilot». */
+    trustpilot: "Escribe una reseña en {brand}",
+  },
+
   faq: {
     title: "Preguntas frecuentes",
     items: [

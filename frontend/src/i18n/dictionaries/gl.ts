@@ -79,6 +79,18 @@ const gl: Dictionary = {
     finalCta: "Comezar a buscar",
   },
 
+  reviews: {
+    title: "Palabra de quen xa aforra.",
+    intro: "Opinións de persoas que xa atoparon de segunda man o que ían mercar novo.",
+    stars: "{n} de 5 estrelas",
+    carousel: "Opinións",
+    previous: "Opinión anterior",
+    next: "Opinión seguinte",
+    goTo: "Ir á opinión {n}",
+    /** {brand} es la estrella y la palabra «Trustpilot». */
+    trustpilot: "Escribe unha recensión en {brand}",
+  },
+
   faq: {
     title: "Preguntas frecuentes",
     items: [

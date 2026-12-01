@@ -82,6 +82,18 @@ const fala: Dictionary = {
     finalCta: "Empezal a buscal",
   },
 
+  reviews: {
+    title: "Palabra de quen ya aforra.",
+    intro: "Opiniós de personas que ya atoparon de segunda mau o que iban compral novu.",
+    stars: "{n} de 5 estrelas",
+    carousel: "Opiniós",
+    previous: "Opinión anterior",
+    next: "Opinión siguienti",
+    goTo: "Il a opinión {n}",
+    /** {brand} es la estrella y la palabra «Trustpilot». */
+    trustpilot: "Escribi una reseña en {brand}",
+  },
+
   faq: {
     title: "Preguntas frecuentis",
     items: [

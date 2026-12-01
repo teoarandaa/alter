@@ -79,6 +79,18 @@ const eu: Dictionary = {
     finalCta: "Hasi bilatzen",
   },
 
+  reviews: {
+    title: "Aurrezten dutenen hitza.",
+    intro: "Berria erosteko asmoa zutena bigarren eskuan aurkitu duten pertsonen iritziak.",
+    stars: "{n} izar 5etik",
+    carousel: "Iritziak",
+    previous: "Aurreko iritzia",
+    next: "Hurrengo iritzia",
+    goTo: "Joan {n}. iritzira",
+    /** {brand} es la estrella y la palabra «Trustpilot». */
+    trustpilot: "Idatzi iritzi bat {brand}-en",
+  },
+
   faq: {
     title: "Ohiko galderak",
     items: [

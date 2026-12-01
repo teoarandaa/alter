@@ -1,0 +1,42 @@
+[
+  {
+    "Nombre": "Joan A.",
+    "Estrellas": 5,
+    "valoracion": "Molt bona idea, molt bona aplicació i molt fàcil d'utilitzar. Resultats ràpids i molt útil poder disposar en un mateix lloc de múltiples ofertes de 2ona ma de diferents plataformes."
+  },
+  {
+    "Nombre": "Ana P.",
+    "Estrellas": 5,
+    "valoracion": "Rapidísimo. Ya no abro diez pestañas."
+  },
+  {
+    "Nombre": "Juan A.",
+    "Estrellas": 4,
+    "valoracion": "Le subí una foto de una lámpara que vi en una cafetería y me sacó varias parecidas en Wallapop y Vinted. No era exactamente la misma, pero la que compré me encanta y me costó la mitad."
+  },
+  {
+    "Nombre": "Andrés",
+    "Estrellas": 5,
+    "valoracion": "Lo uso antes de cualquier compra grande."
+  },
+  {
+    "Nombre": "Nerea G.",
+    "Estrellas": 5,
+    "valoracion": "Buscaba una bici de carretera de mi talla y me volvía loca mirando webs. Con Alter la encontré en una tarde y ahorré más de 400 €. Además me gusta saber que no estoy comprando algo que hubo que fabricar de cero."
+  },
+  {
+    "Nombre": "Marta P.",
+    "Estrellas": 4.5,
+    "valoracion": "Muy útil para libros y vinilos. Me gustaría que buscara en alguna tienda más, pero cumple de sobra."
+  },
+  {
+    "Nombre": "Rubén P.",
+    "Estrellas": 5,
+    "valoracion": "Una gran idea convertida en una web rápida y muy eficiente. Encuentra productos de segunda mano en segundos y sin complicaciones. Es la herramienta definitiva para ahorrar dinero buscando exactamente lo que necesitas."
+  },
+  {
+    "Nombre": "Max A.",
+    "Estrellas": 5,
+    "valoracion": "Saber cuánto ahorras frente al precio nuevo es lo que más me convence. Te quita la duda de si de verdad merece la pena."
+  }
+]

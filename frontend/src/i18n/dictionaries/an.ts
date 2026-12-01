@@ -82,6 +82,18 @@ const an: Dictionary = {
     finalCta: "Prencipiar a buscar",
   },
 
+  reviews: {
+    title: "Parola de qui ya aforra.",
+    intro: "Opinions de personas que ya han trobau de segunda man o que iban a crompar nuevo.",
+    stars: "{n} de 5 estrelas",
+    carousel: "Opinions",
+    previous: "Opinión anterior",
+    next: "Opinión siguient",
+    goTo: "Ir ta la opinión {n}",
+    /** {brand} es la estrella y la palabra «Trustpilot». */
+    trustpilot: "Escribe una ressenya en {brand}",
+  },
+
   faq: {
     title: "Preguntas freqüents",
     items: [

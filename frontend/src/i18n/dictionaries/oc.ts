@@ -82,6 +82,18 @@ const oc: Dictionary = {
     finalCta: "Comença a cercar",
   },
 
+  reviews: {
+    title: "Paraula de qui ja estauvie.",
+    intro: "Opinions de persones que ja an trobat de segona man çò que anauen a crompar nau.",
+    stars: "{n} de 5 estelhes",
+    carousel: "Opinions",
+    previous: "Opinion anteriora",
+    next: "Opinion seguenta",
+    goTo: "Anar ara opinion {n}",
+    /** {brand} es la estrella y la palabra «Trustpilot». */
+    trustpilot: "Escriu ua ressenha en {brand}",
+  },
+
   faq: {
     title: "Preguntes frequentes",
     items: [

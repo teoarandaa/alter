@@ -83,6 +83,18 @@ const balear: Dictionary = {
     finalCta: "Comença a cercar",
   },
 
+  reviews: {
+    title: "Paraula de qui ja estalvia.",
+    intro: "Opinions de gent que ja ha trobat de segona mà es que anava a comprar nou.",
+    stars: "{n} de 5 estrelles",
+    carousel: "Opinions",
+    previous: "Opinió anterior",
+    next: "Opinió següent",
+    goTo: "Vés a s'opinió {n}",
+    /** {brand} es la estrella y la palabra «Trustpilot». */
+    trustpilot: "Escriu una ressenya a {brand}",
+  },
+
   faq: {
     title: "Preguntes freqüents",
     items: [

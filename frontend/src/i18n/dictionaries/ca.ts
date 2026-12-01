@@ -79,6 +79,18 @@ const ca: Dictionary = {
     finalCta: "Comença a cercar",
   },
 
+  reviews: {
+    title: "Paraula de qui ja estalvia.",
+    intro: "Opinions de persones que ja han trobat de segona mà el que anaven a comprar nou.",
+    stars: "{n} de 5 estrelles",
+    carousel: "Opinions",
+    previous: "Opinió anterior",
+    next: "Opinió següent",
+    goTo: "Ves a l'opinió {n}",
+    /** {brand} es la estrella y la palabra «Trustpilot». */
+    trustpilot: "Escriu una ressenya a {brand}",
+  },
+
   faq: {
     title: "Preguntes freqüents",
     items: [
