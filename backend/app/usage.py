@@ -58,8 +58,15 @@ def visitor_hash(ip: str, user_agent: str, month: str) -> str:
     return hashlib.sha256(raw.encode()).hexdigest()[:20]
 
 
+# Búsquedas hechas desde el propio ordenador (desarrollo en local): no se cuentan, porque usan el mismo
+# almacén que producción. En Render todas llegan por su proxy, con la IP del usuario en X-Forwarded-For.
+_LOCAL_HOSTS = {"127.0.0.1", "::1", "localhost"}
+
+
 def record_search(request: Request) -> None:
     """Apunta una búsqueda y a quién la hace (solo su hash del mes)."""
+    if not request.headers.get("x-forwarded-for") and request.client and request.client.host in _LOCAL_HOSTS:
+        return
     now = datetime.now(timezone.utc)
     month = _month(now)
     _first_seen.setdefault(month, now.isoformat())
