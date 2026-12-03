@@ -52,7 +52,7 @@
       "max_results": 8,
       "max_charge_usd": 0.05,
       "sponsored": false,
-      "color": "#0074E8"
+      "color": "#E60E27"
     },
     "autoscout24": {
       "name": "AutoScout24",
@@ -68,7 +68,7 @@
       "max_results": 8,
       "max_charge_usd": 0.05,
       "sponsored": false,
-      "color": "#0028D8"
+      "color": "#333333"
     },
     "cashconverters": {
       "name": "Cash Converters",

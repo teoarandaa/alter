@@ -150,8 +150,8 @@ export const PLATFORM_COLORS: Record<string, string> = {
   cashconverters: "#0B3D91",
   secondbest: "#222222",
   todocoleccion: "#C8102E",
-  cochesnet: "#0074E8",
-  autoscout24: "#0028D8",
+  cochesnet: "#E60E27",
+  autoscout24: "#333333",
 };
 
 export const PLATFORM_NAMES: Record<string, string> = {
