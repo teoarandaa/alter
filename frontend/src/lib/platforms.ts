@@ -158,6 +158,27 @@ export const PLATFORM_SECTIONS: PlatformSection[] = [
       },
     ],
   },
+  {
+    // Solo se consultan si lo que buscas es un coche (backend/platforms.json, «vehicles»); las motos se
+    // buscan en las webs generales.
+    id: "motor",
+    platforms: [
+      {
+        key: "cochesnet",
+        inline: true,
+        name: "Coches.net",
+        url: "https://www.coches.net/segunda-mano/",
+        color: "#0074E8",
+      },
+      {
+        key: "autoscout24",
+        inline: true,
+        name: "AutoScout24",
+        url: "https://www.autoscout24.es",
+        color: "#0028D8",
+      },
+    ],
+  },
 ];
 
 /** Nombres de todas las webs, sin repetir, en el orden de los apartados. */

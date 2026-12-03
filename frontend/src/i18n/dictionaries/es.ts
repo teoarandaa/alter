@@ -246,6 +246,11 @@ const es = {
     },
     "libros-musica": { title: "Libros y música", intro: "Para lectores y músicos." },
     vintage: { title: "Vintage y decoración", intro: "Para muebles, decoración y piezas con historia." },
+    motor: {
+      title: "Coches",
+      intro:
+        "Si buscas un coche, te enseñamos también los anuncios de Coches.net y AutoScout24, buscando por marca y modelo. Las motos las buscamos en Wallapop, Milanuncios y eBay.",
+    },
   },
 
   /** Ficha de cada web (claves de lib/platforms.ts). */
@@ -317,6 +322,14 @@ const es = {
     etsyvintage: {
       description: "Artículos vintage de vendedores independientes, muchos de ellos en España.",
       products: ["Decoración", "Ropa vintage", "Joyas", "Objetos de colección"],
+    },
+    cochesnet: {
+      description: "El mayor portal de coches de segunda mano de España, con anuncios de particulares y concesionarios.",
+      products: ["Coches", "SUV y 4x4", "Eléctricos e híbridos"],
+    },
+    autoscout24: {
+      description: "Mercado europeo de coches. Solo buscamos coches usados a la venta en España.",
+      products: ["Coches", "SUV y 4x4", "De concesionario"],
     },
   },
 

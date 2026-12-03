@@ -236,6 +236,11 @@ const va: Dictionary = {
     },
     "libros-musica": { title: "Llibres i música", intro: "Per a lectors i músics." },
     vintage: { title: "Vintage i decoració", intro: "Per a mobles, decoració i peces amb història." },
+    motor: {
+      title: "Cotxes",
+      intro:
+        "Si busques un cotxe, també et mostrem els anuncis de Coches.net i AutoScout24, buscant per marca i model. Les motos les busquem en Wallapop, Milanuncios i eBay.",
+    },
   },
 
   platforms: {
@@ -306,6 +311,14 @@ const va: Dictionary = {
     etsyvintage: {
       description: "Articles vintage de venedors independents, molts d'ells a Espanya.",
       products: ["Decoració", "Roba vintage", "Joies", "Objectes de col·lecció"],
+    },
+    cochesnet: {
+      description: "El portal més gran de cotxes de segona mà d'Espanya, amb anuncis de particulars i concessionaris.",
+      products: ["Cotxes", "SUV i 4x4", "Elèctrics i híbrids"],
+    },
+    autoscout24: {
+      description: "Mercat europeu de cotxes. Només busquem cotxes usats a la venda a Espanya.",
+      products: ["Cotxes", "SUV i 4x4", "De concessionari"],
     },
   },
 

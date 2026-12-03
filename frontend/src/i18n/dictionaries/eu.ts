@@ -236,6 +236,11 @@ const eu: Dictionary = {
     },
     "libros-musica": { title: "Liburuak eta musika", intro: "Irakurle eta musikarientzat." },
     vintage: { title: "Vintage eta dekorazioa", intro: "Altzari, dekorazio eta historia duten piezetarako." },
+    motor: {
+      title: "Autoak",
+      intro:
+        "Auto bat bilatzen baduzu, Coches.net eta AutoScout24-ko iragarkiak ere erakusten dizkizugu, marka eta modeloaren arabera bilatuta. Motoak Wallapop, Milanuncios eta eBayn bilatzen ditugu.",
+    },
   },
 
   platforms: {
@@ -306,6 +311,14 @@ const eu: Dictionary = {
     etsyvintage: {
       description: "Saltzaile independenteen vintage artikuluak, asko Espainian.",
       products: ["Dekorazioa", "Vintage arropa", "Bitxiak", "Bilduma-objektuak"],
+    },
+    cochesnet: {
+      description: "Espainiako bigarren eskuko autoen atari handiena, partikularren eta kontzesionarioen iragarkiekin.",
+      products: ["Autoak", "SUV eta 4x4", "Elektrikoak eta hibridoak"],
+    },
+    autoscout24: {
+      description: "Autoen Europako merkatua. Espainian salgai dauden auto erabiliak bakarrik bilatzen ditugu.",
+      products: ["Autoak", "SUV eta 4x4", "Kontzesionariokoak"],
     },
   },
 

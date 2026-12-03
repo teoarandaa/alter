@@ -5,16 +5,18 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import re
+import unicodedata
 from dataclasses import dataclass
 from functools import lru_cache
-from typing import Any, Callable
-from urllib.parse import quote, quote_plus
+from typing import Any, Awaitable, Callable, Literal
+from urllib.parse import quote, quote_plus, urlsplit
 
 import httpx
 
 from .config import settings
 from .product_page import parse_price
-from .schemas import Listing, PlatformLink
+from .schemas import Listing, PlatformLink, ProductProfile
 
 log = logging.getLogger("alter.platforms")
 
@@ -35,14 +37,33 @@ class Platform:
     categories: tuple[str, ...] = ("general",)
     standby_url: str | None = None
     memory_mb: int | None = None
+    # Webs de vehículos: solo se consultan si el producto es uno de estos («car», «moto»).
+    vehicles: tuple[str, ...] = ()
+    # Webs generales que no venden vehículos (Vinted): no se consultan si el producto es un coche o una moto.
+    skip_vehicles: bool = False
+    # Tope de gasto por búsqueda en los actores que cobran por resultado (dólares).
+    max_charge_usd: float | None = None
 
     @property
     def searchable(self) -> bool:
         """True si Alter descarga sus anuncios (y no solo enlaza su búsqueda)."""
         return self.type in ("apify", "apify_standby")
 
+    @property
+    def uses_profile(self) -> bool:
+        """True si su búsqueda se arma con la ficha del producto (marca y modelo) y no con el texto."""
+        return self.key in PROFILE_INPUTS
+
     def applies_to(self, category_group: str) -> bool:
         return "general" in self.categories or category_group in self.categories
+
+    def applies_to_profile(self, profile: ProductProfile) -> bool:
+        """Si hay que consultarla para este producto."""
+        if self.vehicles:
+            return vehicle_kind(profile) in self.vehicles
+        if self.skip_vehicles and vehicle_kind(profile) is not None:
+            return False
+        return self.applies_to(profile.category_group)
 
 
 @lru_cache
@@ -63,8 +84,52 @@ def load_platforms() -> dict[str, Platform]:
             categories=tuple(cfg.get("categories", ["general"])),
             standby_url=cfg.get("standby_url"),
             memory_mb=cfg.get("memory_mb"),
+            vehicles=tuple(cfg.get("vehicles", [])),
+            skip_vehicles=bool(cfg.get("skip_vehicles", False)),
+            max_charge_usd=cfg.get("max_charge_usd"),
         )
     return platforms
+
+
+# ---------------------------------------------------------------------------
+# Vehículos: si el producto es un coche o una moto (y no un recambio)
+# ---------------------------------------------------------------------------
+
+def _plain(text: str) -> str:
+    """Minúsculas y sin tildes, para comparar palabras."""
+    return "".join(c for c in unicodedata.normalize("NFD", text.lower()) if unicodedata.category(c) != "Mn")
+
+
+_PARTS = re.compile(
+    r"\b(neumatic\w*|llantas?|recambios?|piezas?|cascos?|accesorios?|baterias?|aceites?|guantes|chaquetas?|"
+    r"maletas?|baul\w*|cadenas?|escapes?|faros?|retrovisor\w*|alfombrill\w*|fundas?|portabicis|cofres?|bacas?)\b"
+)
+_MOTO = re.compile(r"\b(motos?|motocicletas?|scooters?|maxiscooters?|ciclomotor\w*|quads?|motocross)\b")
+_CAR = re.compile(
+    r"\b(coches?|automovil\w*|turismos?|todoterrenos?|suv|furgonet\w*|monovolumen\w*|berlinas?|utilitarios?|"
+    r"vehiculos?|4x4|pick-?ups?|descapotables?|autocaravan\w*|camper\w*)\b"
+)
+# Marcas que solo hacen motos: si la IA no dice «moto», la marca lo delata.
+_MOTO_BRANDS = {
+    "yamaha", "kawasaki", "ducati", "ktm", "harley-davidson", "harley davidson", "triumph", "aprilia", "vespa",
+    "piaggio", "royal enfield", "mv agusta", "moto guzzi", "benelli", "kymco", "sym", "derbi", "rieju", "bultaco",
+    "zontes", "voge", "cfmoto", "husqvarna", "gasgas", "bmw motorrad",
+}
+
+
+def vehicle_kind(profile: ProductProfile) -> Literal["car", "moto"] | None:
+    """«car» o «moto» si el producto es un vehículo; None si es otra cosa (recambios, ropa de moto…)."""
+    if profile.category_group != "motor":
+        return None
+    text = _plain(" ".join([profile.category, profile.name, *profile.search_queries]))
+    if _PARTS.search(text):
+        return None
+    brand = _plain(profile.brand or "")
+    if _MOTO.search(text) or brand in _MOTO_BRANDS:
+        return "moto"
+    if _CAR.search(text) or (brand and profile.model):
+        return "car"
+    return None
 
 
 # ---------------------------------------------------------------------------
@@ -125,6 +190,103 @@ def _input_cex(query: str, limit: int) -> dict:
 
 def _params_refurbed(query: str, limit: int) -> dict:
     return {"query": query, "country": "es", "maxResults": limit}
+
+
+# Webs de vehículos: buscan por marca y modelo (de la ficha del producto), no por texto libre.
+
+_FUELS = {
+    "gasolina": r"gasolina",
+    "diesel": r"diesel|tdi|gtd|hdi|dci|crdi|jtd",
+    "electrico": r"electric[oa]s?",
+    "hibrido": r"hibrid[oa]s?",
+    "glp": r"glp",
+}
+_YEAR = re.compile(r"\b(19[89]\d|20[0-4]\d)\b")
+
+
+def vehicle_filters(profile: ProductProfile) -> tuple[str | None, int | None]:
+    """Combustible y año mínimo si la ficha los menciona («gasolina», «2019 o más nuevo»).
+    Sirven para afinar Coches.net y AutoScout24, que no buscan por texto libre (p. ej. la versión «GTI»)."""
+    text = _plain(" ".join([profile.name, *profile.key_features, *profile.search_queries]))
+    fuels = [fuel for fuel, pattern in _FUELS.items() if re.search(rf"\b({pattern})\b", text)]
+    years = [int(y) for y in _YEAR.findall(text)]
+    return (fuels[0] if len(fuels) == 1 else None), (min(years) if years else None)
+
+
+async def _input_cochesnet(profile: ProductProfile, limit: int, client: httpx.AsyncClient) -> dict | None:
+    """Coches.net filtra por marca y modelo con sus nombres en español; si no reconoce el modelo, busca en
+    toda la marca, y si es una versión («Golf GTI») se queda con el modelo («Golf»). Sin marca no se busca:
+    saldría todo el catálogo."""
+    if not profile.brand:
+        return None
+    data: dict = {"make": profile.brand.strip(), "maxItems": limit, "maxPages": 1, "stripSellerPII": True}
+    if profile.model:
+        data["model"] = profile.model.strip()
+    fuel, min_year = vehicle_filters(profile)
+    if fuel:
+        data["fuel"] = fuel
+    if min_year:
+        data["minYear"] = min_year
+    return data
+
+
+AUTOSCOUT_BASE = "https://www.autoscout24.es"
+_BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+
+
+def _slug(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", _plain(text)).strip("-")
+
+
+def _model_slugs(model: str) -> list[str]:
+    """Formas en que AutoScout24 puede llamar a un modelo: «Clase A» → «a-class», «Z900» → «z-900»…"""
+    base = _slug(model)
+    candidates = [base]
+    if m := re.fullmatch(r"clase-([a-z0-9]+)(?:-.*)?", base):
+        candidates.append(f"{m.group(1)}-class")
+    if m := re.fullmatch(r"serie-([a-z0-9]+)(?:-.*)?", base):
+        candidates.append(f"{m.group(1)}-series")
+    candidates.append(re.sub(r"([a-z])(\d)", r"\1-\2", base))
+    if "-" in base:
+        candidates.append(base.split("-")[0])  # «golf-gti-performance» → «golf»
+    return [c for i, c in enumerate(candidates) if c and c not in candidates[:i]]
+
+
+async def _autoscout_page(url: str, client: httpx.AsyncClient) -> str | None:
+    """La URL final si la búsqueda existe en AutoScout24 y sigue siendo de ese modelo; None si no.
+    Si la web no responde, se da por buena: mejor intentarlo que perder la web."""
+    try:
+        resp = await client.get(url, headers={"User-Agent": _BROWSER_UA}, follow_redirects=True, timeout=8)
+    except httpx.HTTPError:
+        return url
+    if resp.status_code == 404:
+        return None
+    if resp.status_code != 200:
+        return url
+    # Con algunos modelos que no conoce, AutoScout24 redirige a la marca entera (/lst/marca).
+    parts = [p for p in urlsplit(str(resp.url)).path.split("/") if p]
+    return str(resp.url) if len(parts) >= 3 else None
+
+
+async def _input_autoscout24(profile: ProductProfile, limit: int, client: httpx.AsyncClient) -> dict | None:
+    """AutoScout24 busca por URL (/lst/marca/modelo). Solo coches (atype=C) de España (cy=E) y usados
+    (ustate=U): el actor no entiende las URL de motos (/lst-moto/…) y no devuelve nada con ellas."""
+    if not profile.brand:
+        return None
+    prefix = "lst"
+    query = "atype=C&cy=E&ustate=U&sort=standard&desc=0"
+    _, min_year = vehicle_filters(profile)
+    if min_year:
+        query += f"&fregfrom={min_year}"
+    make = _slug(profile.brand)
+    url = None
+    for model in _model_slugs(profile.model) if profile.model else []:
+        url = await _autoscout_page(f"{AUTOSCOUT_BASE}/{prefix}/{make}/{model}?{query}", client)
+        if url:
+            break
+    # Sin modelo (o si AutoScout24 no lo conoce), la marca entera; como hace Coches.net.
+    url = url or f"{AUTOSCOUT_BASE}/{prefix}/{make}?{query}"
+    return {"startUrls": [url], "resultLimitPerThread": limit, "reviewLimit": 0, "lightningMode": True}
 
 
 # ---------------------------------------------------------------------------
@@ -290,7 +452,69 @@ def _norm_cex(item: dict) -> Listing | None:
     )
 
 
-ADAPTERS: dict[str, tuple[Callable[[str, int], dict], Callable[[dict], Listing | None]]] = {
+def _km(value: Any) -> str | None:
+    """«192000» o «192,000 km» → «192.000 km»."""
+    digits = re.sub(r"\D", "", str(value or ""))
+    return f"{int(digits):,} km".replace(",", ".") if digits else None
+
+
+def _norm_cochesnet(item: dict) -> Listing | None:
+    if not item.get("id"):
+        return None
+    condition = " · ".join(
+        filter(None, [str(item["year"]) if item.get("year") else None, _km(item.get("km")), item.get("fuel_type")])
+    )
+    if item.get("has_warranty"):
+        condition = f"{condition} · con garantía" if condition else "Con garantía"
+    return Listing(
+        id=f"cochesnet-{item['id']}",
+        platform="cochesnet",
+        title=item.get("title") or " ".join(filter(None, [item.get("make"), item.get("model")])),
+        price_eur=parse_price(item.get("price")),
+        url=item.get("url") or "",
+        image=_image(item.get("img_url") or item.get("photos")),
+        location=", ".join(filter(None, [item.get("city"), item.get("province")])) or None,
+        condition=condition or None,
+    )
+
+
+# AutoScout24 da el combustible en inglés aunque se busque en la web española.
+_AUTOSCOUT_FUELS = {
+    "gasoline": "Gasolina", "diesel": "Diésel", "electric": "Eléctrico", "electric/gasoline": "Híbrido",
+    "electric/diesel": "Híbrido diésel", "lpg": "GLP", "cng": "Gas natural", "hydrogen": "Hidrógeno",
+    "ethanol": "Etanol",
+}
+
+
+def _norm_autoscout24(item: dict) -> Listing | None:
+    price = item.get("price")
+    if isinstance(price, dict):
+        total = price.get("total") or price
+        if (total.get("currency") or "EUR").upper() != "EUR":
+            return None
+        price = total.get("amount")
+    attrs = item.get("attributes") or {}
+    registration = str(attrs.get("First Registration") or "")
+    year = registration.rsplit("/", 1)[-1] if registration else None
+    # Solo la ciudad del vendedor: la calle no hace falta para decidir.
+    address = (item.get("dealerDetails") or {}).get("addressStructured") or {}
+    city = (address.get("city") or "").strip()
+    location = city.title() if city.isupper() else city
+    fuel = attrs.get("Fuel")
+    fuel = _AUTOSCOUT_FUELS.get(str(fuel).lower(), fuel) if fuel and str(fuel).lower() != "others" else None
+    return Listing(
+        id=f"autoscout24-{item.get('id')}",
+        platform="autoscout24",
+        title=item.get("title") or " ".join(filter(None, [item.get("brand"), item.get("model"), item.get("modelVersion")])),
+        price_eur=parse_price(price),
+        url=item.get("url") or "",
+        image=_image(item.get("previewImage") or item.get("images")),
+        location=location or None,
+        condition=" · ".join(filter(None, [year, _km(attrs.get("Mileage")), fuel])) or None,
+    )
+
+
+ADAPTERS: dict[str, tuple[Callable[[str, int], dict] | None, Callable[[dict], Listing | None]]] = {
     "wallapop": (_input_wallapop, _norm_wallapop),
     "milanuncios": (_input_milanuncios, _norm_milanuncios),
     "vinted": (_input_vinted, _norm_vinted),
@@ -299,6 +523,15 @@ ADAPTERS: dict[str, tuple[Callable[[str, int], dict], Callable[[dict], Listing |
     "amazonrenewed": (_input_amazonrenewed, _norm_amazonrenewed),
     "cex": (_input_cex, _norm_cex),
     "refurbed": (_params_refurbed, _norm_refurbed),
+    # Las de vehículos arman su búsqueda con la ficha del producto (PROFILE_INPUTS).
+    "cochesnet": (None, _norm_cochesnet),
+    "autoscout24": (None, _norm_autoscout24),
+}
+
+# Webs cuya búsqueda se arma con la ficha del producto. Devuelven None si no hay con qué buscar.
+PROFILE_INPUTS: dict[str, Callable[[ProductProfile, int, httpx.AsyncClient], Awaitable[dict | None]]] = {
+    "cochesnet": _input_cochesnet,
+    "autoscout24": _input_autoscout24,
 }
 
 # Límite de scrapers ejecutándose a la vez (un semáforo por bucle de eventos).
@@ -335,15 +568,26 @@ def normalize_items(platform_key: str, items: list[dict], limit: int) -> list[Li
     return listings
 
 
-async def search_apify(platform: Platform, query: str, client: httpx.AsyncClient) -> list[Listing]:
+async def search_apify(
+    platform: Platform, query: str, client: httpx.AsyncClient, profile: ProductProfile | None = None
+) -> list[Listing]:
     build_input, _ = ADAPTERS[platform.key]
+    if platform.uses_profile:
+        if profile is None:
+            return []
+        payload = await PROFILE_INPUTS[platform.key](profile, platform.max_results, client)
+        if payload is None:
+            return []  # sin marca no hay búsqueda posible
+    else:
+        assert build_input is not None
+        payload = build_input(query, platform.max_results)
     headers = {"Authorization": f"Bearer {settings.apify_token}"}
     async with _apify_slot():
         if platform.type == "apify_standby":
             # Actor que funciona como API: GET /search; responde {"ok": true, "data": [...]}.
             resp = await client.get(
                 f"{(platform.standby_url or '').rstrip('/')}/search",
-                params=build_input(query, platform.max_results),
+                params=payload,
                 headers=headers,
                 timeout=settings.apify_timeout_s,
             )
@@ -354,11 +598,13 @@ async def search_apify(platform: Platform, query: str, client: httpx.AsyncClient
             params: dict = {"timeout": int(settings.apify_timeout_s), "clean": "true"}
             if platform.memory_mb:
                 params["memory"] = platform.memory_mb
+            if platform.max_charge_usd:
+                params["maxTotalChargeUsd"] = platform.max_charge_usd
             resp = await client.post(
                 APIFY_RUN_URL.format(actor=platform.actor),
                 params=params,
                 headers=headers,
-                json=build_input(query, platform.max_results),
+                json=payload,
                 timeout=settings.apify_timeout_s + 15,
             )
             resp.raise_for_status()

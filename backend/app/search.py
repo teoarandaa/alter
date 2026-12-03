@@ -21,15 +21,17 @@ MIN_RESULTS_BEFORE_FALLBACK = 3
 async def _search_platform(
     platform: Platform, profile: ProductProfile, client: httpx.AsyncClient
 ) -> tuple[list[Listing], PlatformStatus]:
-    """Prueba las búsquedas de la más específica a la más general hasta tener suficientes anuncios."""
+    """Prueba las búsquedas de la más específica a la más general hasta tener suficientes anuncios.
+    Las webs que buscan por marca y modelo (vehículos) hacen una sola búsqueda: las demás serían iguales."""
     found: dict[str, Listing] = {}
     error: str | None = None
-    for query in profile.search_queries[:3]:
+    queries = profile.search_queries[:1] if platform.uses_profile else profile.search_queries[:3]
+    for query in queries:
         try:
             if settings.demo_mode:
                 results = demo_listings(platform, profile, query)
             else:
-                results = await search_apify(platform, query, client)
+                results = await search_apify(platform, query, client, profile)
         except httpx.HTTPStatusError as exc:
             error = f"HTTP {exc.response.status_code}"
             log.warning("%s falló (%s) con '%s'", platform.name, error, query)
@@ -90,8 +92,8 @@ async def run_search(profile: ProductProfile, source_image: str | None = None, a
     """ai_used=False si el análisis tuvo que hacerse sin Claude: tampoco se usa para puntuar."""
     ai_used = ai_used and settings.ai_enabled
     platforms = load_platforms()
-    # Los generales siempre; los especializados (p. ej. electrónica) solo si encajan con el producto.
-    apify_platforms = [p for p in platforms.values() if p.searchable and p.applies_to(profile.category_group)]
+    # Los generales siempre; los especializados (p. ej. electrónica o coches) solo si encajan con el producto.
+    apify_platforms = [p for p in platforms.values() if p.searchable and p.applies_to_profile(profile)]
 
     async with httpx.AsyncClient() as client:
         results = await asyncio.gather(*(_search_platform(p, profile, client) for p in apify_platforms))

@@ -1,5 +1,5 @@
 {
-  "_comment": "Plataformas de segunda mano. Tipos: 'apify' (scraper de Apify: Alter muestra sus anuncios), 'apify_standby' (scraper de Apify que funciona como API) y 'link' (solo se enlaza su búsqueda). 'categories' indica para qué productos se usa cada web ('general' = siempre); grupos: general, electronica, moda, hogar, deporte, libros_ocio, musica, infantil, motor, coleccionismo. 'priority' ordena los resultados (mayor = antes) y 'max_results' limita cuántos anuncios se piden (cada resultado de Apify cuesta dinero). Aquí se aplican los acuerdos de patrocinio: sube 'priority', 'max_results' y marca 'sponsored' para la plataforma que pague por destacar.",
+  "_comment": "Plataformas de segunda mano. Tipos: 'apify' (scraper de Apify: Alter muestra sus anuncios), 'apify_standby' (scraper de Apify que funciona como API) y 'link' (solo se enlaza su búsqueda). 'categories' indica para qué productos se usa cada web ('general' = siempre); grupos: general, electronica, moda, hogar, deporte, libros_ocio, musica, infantil, motor, coleccionismo. 'priority' ordena los resultados (mayor = antes) y 'max_results' limita cuántos anuncios se piden (cada resultado de Apify cuesta dinero). 'vehicles' ('car', 'moto') hace que una web solo se consulte si el producto es ese vehículo, buscando por marca y modelo, 'skip_vehicles' hace lo contrario (una web general que no vende vehículos no se consulta para coches ni motos) y 'max_charge_usd' pone un tope de gasto a cada búsqueda en esa web. Aquí se aplican los acuerdos de patrocinio: sube 'priority', 'max_results' y marca 'sponsored' para la plataforma que pague por destacar.",
   "platforms": {
     "wallapop": {
       "name": "Wallapop",
@@ -26,6 +26,7 @@
       "priority": 40,
       "max_results": 10,
       "sponsored": false,
+      "skip_vehicles": true,
       "color": "#09B1BA"
     },
     "ebay": {
@@ -36,6 +37,38 @@
       "max_results": 10,
       "sponsored": false,
       "color": "#E53238"
+    },
+    "cochesnet": {
+      "name": "Coches.net",
+      "type": "apify",
+      "actor": "rastriq~cochesnet-spain",
+      "categories": [
+        "motor"
+      ],
+      "vehicles": [
+        "car"
+      ],
+      "priority": 35,
+      "max_results": 8,
+      "max_charge_usd": 0.05,
+      "sponsored": false,
+      "color": "#0074E8"
+    },
+    "autoscout24": {
+      "name": "AutoScout24",
+      "type": "apify",
+      "actor": "3x1t~autoscout24-scraper",
+      "categories": [
+        "motor"
+      ],
+      "vehicles": [
+        "car"
+      ],
+      "priority": 30,
+      "max_results": 8,
+      "max_charge_usd": 0.05,
+      "sponsored": false,
+      "color": "#0028D8"
     },
     "cashconverters": {
       "name": "Cash Converters",

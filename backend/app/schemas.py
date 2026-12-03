@@ -18,7 +18,10 @@ class ProductProfile(BaseModel):
     name: str = Field(description="Nombre corto y claro del producto, en español")
     brand: str | None = Field(default=None, description="Marca, si se conoce")
     model: str | None = Field(default=None, description="Modelo o referencia, si se conoce")
-    category: str = Field(description="Categoría general (p. ej. 'móviles', 'muebles', 'ropa')")
+    category: str = Field(
+        description="Categoría general (p. ej. 'móviles', 'muebles', 'ropa'). En vehículos: 'coches', 'motos', "
+        "'furgonetas' o 'recambios'"
+    )
     category_group: CategoryGroup = Field(
         default="general",
         description="Grupo del producto: electronica (móviles, ordenadores, consolas, electrodomésticos pequeños), "

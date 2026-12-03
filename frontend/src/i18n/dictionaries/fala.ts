@@ -239,6 +239,11 @@ const fala: Dictionary = {
     },
     "libros-musica": { title: "Librus i música", intro: "Pa lectoris i músicus." },
     vintage: { title: "Vintage i decoración", intro: "Pa mueblis, decoración i pezas con historia." },
+    motor: {
+      title: "Cochis",
+      intro:
+        "Si buscas un cochi, amostramu-ti tamén os anuncius de Coches.net i AutoScout24, buscandu por marca i modelu. As motos buscamu-las en Wallapop, Milanuncios i eBay.",
+    },
   },
 
   platforms: {
@@ -309,6 +314,14 @@ const fala: Dictionary = {
     etsyvintage: {
       description: "Artículus vintage de vendedoris independentis, muitus d'elis en España.",
       products: ["Decoración", "Roupa vintage", "Xoyas", "Cousas de colección"],
+    },
+    cochesnet: {
+      description: "O portal máis grandi de cochis de segunda mau d'España, con anuncius de particularis i concesionarius.",
+      products: ["Cochis", "SUV i 4x4", "Eléctricus i híbridus"],
+    },
+    autoscout24: {
+      description: "Mercau européu de cochis. Só buscamus cochis usaus en venda en España.",
+      products: ["Cochis", "SUV i 4x4", "De concesionariu"],
     },
   },
 

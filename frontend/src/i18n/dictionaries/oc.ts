@@ -239,6 +239,11 @@ const oc: Dictionary = {
     },
     "libros-musica": { title: "Libres e musica", intro: "Entà lectors e musicaires." },
     vintage: { title: "Vintage e decoracion", intro: "Entà mòbles, decoracion e peces damb istòria." },
+    motor: {
+      title: "Cotxes",
+      intro:
+        "Se cèrques un cotxe, tanben te mostram es anoncis de Coches.net e AutoScout24, cercant per marca e modèl. Es motos les cercam en Wallapop, Milanuncios e eBay.",
+    },
   },
 
   platforms: {
@@ -309,6 +314,14 @@ const oc: Dictionary = {
     etsyvintage: {
       description: "Articles vintage de venedors independents, fòrça en Espanha.",
       products: ["Decoracion", "Ròba vintage", "Jòies", "Objèctes de colleccion"],
+    },
+    cochesnet: {
+      description: "Eth portau mès gran de cotxes de segona man d'Espanha, damb anoncis de particulars e concessionaris.",
+      products: ["Cotxes", "SUV e 4x4", "Electrics e ibrids"],
+    },
+    autoscout24: {
+      description: "Mercat europèu de cotxes. Sonque cercam cotxes usats en venda en Espanha.",
+      products: ["Cotxes", "SUV e 4x4", "De concessionari"],
     },
   },
 

@@ -416,9 +416,130 @@ def test_usage_counts_unique_searchers(monkeypatch):
 
     for r in (req("1.1.1.1"), req("1.1.1.1"), req("2.2.2.2"), req("1.1.1.1", "Chrome")):
         usage.record_search(r)
+    # Las búsquedas en local (sin proxy, desde 127.0.0.1) no cuentan.
+    usage.record_search(Request({"type": "http", "headers": [(b"user-agent", b"Firefox")], "client": ("127.0.0.1", 1)}))
     month = usage._month()
     counts = asyncio.run(usage.monthly_counts([month]))[month]
     assert counts["users"] == 3 and counts["searches"] == 4 and counts["since"]
     assert all("1.1.1.1" not in h for h in usage._pending_users[month])
     # El hash cambia de un mes a otro: no se puede seguir a nadie entre meses.
     assert usage.visitor_hash("1.1.1.1", "Firefox", "2026-11") != usage.visitor_hash("1.1.1.1", "Firefox", "2026-12")
+
+
+def _vehicle(name, category="coches", brand=None, model=None, group="motor", queries=None):
+    return ProductProfile(
+        name=name, brand=brand, model=model, category=category, category_group=group,
+        search_queries=queries or [name],
+    )
+
+
+def test_vehicle_kind():
+    from app.platforms import vehicle_kind
+
+    assert vehicle_kind(_vehicle("Volkswagen Golf GTI", brand="Volkswagen", model="Golf GTI")) == "car"
+    assert vehicle_kind(_vehicle("Yamaha MT-07", category="motos", brand="Yamaha", model="MT-07")) == "moto"
+    # La marca delata la moto aunque la categoría sea genérica.
+    assert vehicle_kind(_vehicle("Ducati Monster", category="motor", brand="Ducati", model="Monster")) == "moto"
+    # Recambios y equipamiento no son vehículos.
+    assert vehicle_kind(_vehicle("Neumáticos Michelin 205/55 R16", category="neumáticos", brand="Michelin")) is None
+    assert vehicle_kind(_vehicle("Casco de moto Shoei", category="cascos", brand="Shoei")) is None
+    # Fuera del grupo motor, nunca.
+    assert vehicle_kind(_vehicle("Coche teledirigido", category="juguetes", group="infantil")) is None
+
+
+def test_vehicle_scrapers_only_for_vehicles():
+    platforms = load_platforms()
+
+    def scrapers(profile):
+        return {p.key for p in platforms.values() if p.searchable and p.applies_to_profile(profile)}
+
+    general = {"wallapop", "milanuncios", "vinted", "ebay"}
+    car = _vehicle("SEAT León", brand="SEAT", model="León")
+    moto = _vehicle("Kawasaki Z900", category="motos", brand="Kawasaki", model="Z900")
+    tyres = _vehicle("Neumáticos de invierno", category="neumáticos")
+    # Vinted no vende vehículos: fuera para coches y motos, pero sí para recambios y equipamiento.
+    assert scrapers(car) == {"wallapop", "milanuncios", "ebay", "cochesnet", "autoscout24"}
+    # El actor de AutoScout24 solo entiende coches: las motos van a Wallapop, Milanuncios y eBay.
+    assert scrapers(moto) == {"wallapop", "milanuncios", "ebay"}
+    assert scrapers(tyres) == general
+    assert platforms["cochesnet"].uses_profile and not platforms["wallapop"].uses_profile
+
+
+def test_autoscout_model_slugs():
+    from app.platforms import _model_slugs
+
+    assert _model_slugs("Clase A")[:2] == ["clase-a", "a-class"]
+    assert "z-900" in _model_slugs("Z900")
+    assert _model_slugs("Golf GTI Performance")[-1] == "golf"
+    assert _model_slugs("ID.3")[0] == "id-3"
+
+
+def test_vehicle_inputs():
+    import httpx
+
+    from app.platforms import _input_autoscout24, _input_cochesnet
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        # «clase-a» no existe; «a-class» sí. Algunos modelos desconocidos redirigen a la marca.
+        if request.url.path.endswith("/clase-a"):
+            return httpx.Response(404)
+        if request.url.path.startswith("/lst/honda/"):
+            return httpx.Response(301, headers={"Location": "https://www.autoscout24.es/lst/honda"})
+        return httpx.Response(200)
+
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            car = await _input_autoscout24(_vehicle("Mercedes Clase A", brand="Mercedes-Benz", model="Clase A"), 8, client)
+            unknown = await _input_autoscout24(_vehicle("Honda Civic Type R", brand="Honda", model="Civic Type R"), 8, client)
+            nobrand = await _input_autoscout24(_vehicle("Coche familiar"), 8, client)
+            cn = await _input_cochesnet(_vehicle("BMW Serie 3", brand="BMW", model="Serie 3"), 8, client)
+            return car, unknown, nobrand, cn
+
+    car, unknown, nobrand, cn = asyncio.run(run())
+    assert car["startUrls"][0].startswith("https://www.autoscout24.es/lst/mercedes-benz/a-class?")
+    assert "cy=E" in car["startUrls"][0] and "ustate=U" in car["startUrls"][0]
+    # Modelo desconocido en AutoScout24: la marca entera, como hace Coches.net.
+    assert unknown["startUrls"][0].startswith("https://www.autoscout24.es/lst/honda?atype=C")
+    assert nobrand is None
+    assert cn == {"make": "BMW", "model": "Serie 3", "maxItems": 8, "maxPages": 1, "stripSellerPII": True}
+
+
+def test_normalize_vehicle_scrapers():
+    cn = normalize_items("cochesnet", [{
+        "id": "71132036", "title": "BMW Serie 3 320d EfficientDynamics", "make": "BMW", "model": "Serie 3",
+        "year": 2014, "km": 192000, "price": 11800, "fuel_type": "Diésel", "has_warranty": False,
+        "province": "Madrid", "city": "Villanueva de Perales",
+        "img_url": "https://a.ccdn.es/cnet/2026/07/21/71132036/2119172402_g.jpg/359x269cut/",
+        "url": "https://www.coches.net/bmw-serie-3-320d-efficientdynamics-4p-diesel-2014-en-madrid-71132036-covo.aspx",
+    }], 10)
+    assert cn[0].id == "cochesnet-71132036" and cn[0].price_eur == 11800
+    assert cn[0].condition == "2014 · 192.000 km · Diésel"
+    assert cn[0].location == "Villanueva de Perales, Madrid"
+
+    as24 = normalize_items("autoscout24", [{
+        "id": "28296ddb", "title": "Ford Fiesta 1.4 TDCi", "brand": "Ford", "model": "Fiesta",
+        "url": "https://www.autoscout24.es/anuncios/ford-fiesta-28296ddb",
+        "previewImage": "https://prod.pictures.autoscout24.net/listing-images/28296ddb.jpg",
+        "price": {"total": {"amount": 2800, "currency": "EUR"}},
+        "attributes": {"Mileage": "167,000 km", "First Registration": "01/2009", "Fuel": "Diesel"},
+    }, {"id": "chf", "title": "Coche suizo", "url": "https://x.ch", "price": {"total": {"amount": 1, "currency": "CHF"}}}], 10)
+    assert [l.id for l in as24] == ["autoscout24-28296ddb"]
+    assert as24[0].price_eur == 2800 and as24[0].condition == "2009 · 167.000 km · Diésel"
+
+
+def test_autoscout_city_and_vehicle_filters():
+    from app.platforms import vehicle_filters
+
+    as24 = normalize_items("autoscout24", [{
+        "id": "x1", "title": "VW Golf GTI", "url": "https://www.autoscout24.es/anuncios/x1",
+        "price": {"total": {"amount": 23990, "currency": "EUR"}},
+        "attributes": {"Fuel": "Gasoline", "Mileage": "38,700 km", "First Registration": "05/2020"},
+        "dealerDetails": {"addressStructured": {"street": "C/ Acacias, 28", "city": "TORREJON DE ARDOZ", "zip": "28850"}},
+    }], 10)
+    assert as24[0].location == "Torrejon De Ardoz" and as24[0].condition == "2020 · 38.700 km · Gasolina"
+
+    golf = _vehicle("Volkswagen Golf GTI", brand="Volkswagen", model="Golf GTI",
+                    queries=["VW Golf GTI 2019 gasolina", "Golf GTI"])
+    assert vehicle_filters(golf) == ("gasolina", 2019)
+    # Si se mencionan dos combustibles no se filtra por ninguno.
+    assert vehicle_filters(_vehicle("Golf GTD o GTI", queries=["golf gtd", "golf gasolina"]))[0] is None

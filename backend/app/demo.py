@@ -21,6 +21,8 @@ SEARCH_URLS = {
     "refurbed": "https://www.refurbed.es/search/?query={q}",
     "amazonrenewed": "https://www.amazon.es/s?k={q}&i=renewed",
     "cex": "https://es.webuy.com/search?stext={q}",
+    "cochesnet": "https://www.coches.net/segunda-mano/",
+    "autoscout24": "https://www.autoscout24.es/lst?atype=C&cy=E&ustate=U",
 }
 CONDITIONS = ["Como nuevo", "En buen estado", "Nuevo con etiquetas", "Usado", "En su caja"]
 CITIES = ["Madrid", "Barcelona", "Valencia", "Sevilla", "Bilbao", "Zaragoza", "Málaga"]

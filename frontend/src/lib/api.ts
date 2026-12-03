@@ -150,6 +150,8 @@ export const PLATFORM_COLORS: Record<string, string> = {
   cashconverters: "#0B3D91",
   secondbest: "#222222",
   todocoleccion: "#C8102E",
+  cochesnet: "#0074E8",
+  autoscout24: "#0028D8",
 };
 
 export const PLATFORM_NAMES: Record<string, string> = {
@@ -164,6 +166,8 @@ export const PLATFORM_NAMES: Record<string, string> = {
   cashconverters: "Cash Converters",
   secondbest: "Secondbest",
   todocoleccion: "Todocolección",
+  cochesnet: "Coches.net",
+  autoscout24: "AutoScout24",
 };
 
 const eur = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR", maximumFractionDigits: 2 });

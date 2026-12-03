@@ -240,6 +240,11 @@ const balear: Dictionary = {
     },
     "libros-musica": { title: "Llibres i música", intro: "Per a lectors i músics." },
     vintage: { title: "Vintage i decoració", intro: "Per a mobles, decoració i peces amb història." },
+    motor: {
+      title: "Cotxes",
+      intro:
+        "Si cerques un cotxe, també et mostram ets anuncis de Coches.net i AutoScout24, cercant per marca i model. Ses motos les cercam a Wallapop, Milanuncios i eBay.",
+    },
   },
 
   platforms: {
@@ -310,6 +315,14 @@ const balear: Dictionary = {
     etsyvintage: {
       description: "Articles vintage de venedors independents, molts d'ells a Espanya.",
       products: ["Decoració", "Roba vintage", "Joies", "Objectes de col·lecció"],
+    },
+    cochesnet: {
+      description: "Es portal més gros de cotxes de segona mà d'Espanya, amb anuncis de particulars i concessionaris.",
+      products: ["Cotxes", "SUV i 4x4", "Elèctrics i híbrids"],
+    },
+    autoscout24: {
+      description: "Mercat europeu de cotxes. Només cercam cotxes usats a la venda a Espanya.",
+      products: ["Cotxes", "SUV i 4x4", "De concessionari"],
     },
   },
 

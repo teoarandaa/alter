@@ -248,7 +248,8 @@ _GROUP_KEYWORDS = {
     "libros_ocio": {"libro", "novela", "comic", "manga", "videojuego", "juego", "pelicula", "dvd", "vinilo"},
     "musica": {"guitarra", "piano", "teclado", "bateria", "violin", "amplificador", "ukelele", "bajo", "sintetizador"},
     "infantil": {"bebe", "carrito", "cuna", "trona", "silla de coche", "juguete", "lego"},
-    "motor": {"coche", "moto", "furgoneta", "neumatico", "neumaticos", "llantas"},
+    "motor": {"coche", "coches", "moto", "motos", "motocicleta", "scooter", "ciclomotor", "furgoneta", "todoterreno",
+              "suv", "neumatico", "neumaticos", "llantas"},
     "coleccionismo": {"antiguo", "antigua", "moneda", "monedas", "sello", "sellos", "cuadro", "figura", "coleccion"},
 }
 
