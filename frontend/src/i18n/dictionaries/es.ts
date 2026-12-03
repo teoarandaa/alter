@@ -20,7 +20,7 @@ const es = {
       "Las {n} webs de segunda mano en las que busca Alter: Wallapop, Vinted, Milanuncios, eBay, Back Market, Vestiaire Collective y más, y qué encontrarás en cada una.",
     guidesTitle: "Guías para comprar de segunda mano",
     guidesDescription:
-      "Guías prácticas para comprar de segunda mano sin sustos: cómo evitar estafas y qué revisar en móviles, portátiles, bicicletas y muebles usados.",
+      "Guías prácticas para comprar de segunda mano sin sustos: cómo evitar estafas y qué revisar en móviles, consolas, electrodomésticos, ropa, cosas de bebé y más.",
     ogSubtitle:
       "Pega un enlace, sube una foto o descríbelo: lo buscamos en {n} webs de segunda mano y te decimos cuánto ahorras.",
     /** Descripción de Alter para los datos estructurados de Google. */

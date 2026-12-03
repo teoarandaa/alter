@@ -11,7 +11,7 @@ import Nav from "@/components/Nav";
 import Reveal from "@/components/Reveal";
 import Reviews from "@/components/Reviews";
 import ScrollText from "@/components/ScrollText";
-import { GUIDES } from "@/content/guides";
+import { guideBySlug } from "@/content/guides";
 import { DEFAULT_LOCALE, isLocale, localizedPath } from "@/i18n/locales";
 import { getDictionary, getI18n } from "@/i18n/server";
 import { illustration, type IllustrationName } from "@/lib/illustrations";
@@ -43,6 +43,18 @@ const STEPS: { icon: typeof Link2; alt?: typeof Link2; image: IllustrationName }
   { icon: ScanSearch, image: "paso-2-busqueda.svg" },
   { icon: Tags, image: "paso-3-ahorro.svg" },
 ];
+
+/** Guías de la portada: la general y una de cada tipo de producto, para que se vea todo lo que cubren. */
+const HOME_GUIDES = [
+  "comprar-segunda-mano-sin-riesgos",
+  "movil-segunda-mano",
+  "ropa-segunda-mano",
+  "consola-segunda-mano",
+  "electrodomesticos-segunda-mano",
+  "articulos-bebe-segunda-mano",
+]
+  .map(guideBySlug)
+  .filter((g) => g !== undefined);
 
 /** Cifras destacadas; los textos están en el diccionario (home.figures). */
 const FIGURE_VALUES = [PLATFORMS.length, 0, 1];
@@ -146,8 +158,8 @@ export default async function Home() {
               <p className="mt-4 max-w-[640px] text-[19px] text-ink-2 sm:text-[21px]">{t.home.guidesIntro}</p>
             </Reveal>
             <ul className="mt-12 grid gap-5 md:grid-cols-3">
-              {GUIDES.slice(0, 3).map((g, i) => (
-                <Reveal as="li" key={g.slug} delay={i * 0.12}>
+              {HOME_GUIDES.map((g, i) => (
+                <Reveal as="li" key={g.slug} delay={(i % 3) * 0.12}>
                   <Link
                     href={href(`/guias/${g.slug}`)}
                     className="group flex h-full flex-col rounded-[28px] bg-white p-8 transition-colors hover:bg-alter-50"

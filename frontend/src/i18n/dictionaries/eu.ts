@@ -15,7 +15,7 @@ const eu: Dictionary = {
       "Alterrek kontsultatzen dituen bigarren eskuko {n} webguneak: Wallapop, Vinted, Milanuncios, eBay, Back Market, Vestiaire Collective eta gehiago, eta bakoitzean zer aurkituko duzun.",
     guidesTitle: "Bigarren eskuan erosteko gidak",
     guidesDescription:
-      "Bigarren eskuan ezustekorik gabe erosteko gida praktikoak, gaztelaniaz: iruzurrak nola saihestu eta zer begiratu mugikor, eramangarri, bizikleta eta altzari erabilietan.",
+      "Bigarren eskuan ezustekorik gabe erosteko gida praktikoak, gaztelaniaz: iruzurrak nola saihestu eta zer begiratu mugikor, kontsola, etxetresna elektriko, arropa eta haurtxoentzako gauza erabilietan.",
     ogSubtitle:
       "Itsatsi esteka bat, igo argazki bat edo deskribatu: bigarren eskuko {n} webgunetan bilatzen dugu eta zenbat aurrezten duzun esaten dizugu.",
     organization:

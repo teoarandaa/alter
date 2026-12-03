@@ -15,7 +15,7 @@ const va: Dictionary = {
       "Les {n} webs de segona mà en què busca Alter: Wallapop, Vinted, Milanuncios, eBay, Back Market, Vestiaire Collective i més, i què hi trobaràs en cadascuna.",
     guidesTitle: "Guies per a comprar de segona mà",
     guidesDescription:
-      "Guies pràctiques, en castellà, per a comprar de segona mà sense sorpreses: com evitar estafes i què cal revisar en mòbils, portàtils, bicicletes i mobles usats.",
+      "Guies pràctiques, en castellà, per a comprar de segona mà sense sorpreses: com evitar estafes i què cal revisar en mòbils, consoles, electrodomèstics, roba, coses de bebé i més.",
     ogSubtitle:
       "Apega un enllaç, puja una foto o descriu-lo: el busquem en {n} webs de segona mà i et diem quant estalvies.",
     organization:

@@ -35,7 +35,7 @@ competencia y un plan constante. Este documento recoge las tres cosas.
 - **Titular de la portada** con «El buscador de segunda mano» dentro del H1.
 - **Velocidad (Core Web Vitals)**: los titulares ya no empiezan invisibles, así que el LCP (lo que más tarda en
   pintarse) ocurre en cuanto llega el HTML, sin esperar a la animación.
-- **Sección de guías** (`/guias`) con 5 guías prácticas, cada una con resumen inicial, lista de comprobaciones,
+- **Sección de guías** (`/guias`) con 9 guías prácticas, cada una con resumen inicial, lista de comprobaciones,
   webs recomendadas y un botón que abre el buscador con el texto ya escrito (`/buscar?q=…`).
 - **Preguntas frecuentes** en la portada (visibles y en el HTML).
 - **Enlazado interno**: guías en el menú, en la portada y en el pie; cada guía enlaza a otras y al buscador.

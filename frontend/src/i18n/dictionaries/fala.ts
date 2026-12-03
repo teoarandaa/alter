@@ -18,7 +18,7 @@ const fala: Dictionary = {
       "As {n} webs de segunda mau ondi busca Alter: Wallapop, Vinted, Milanuncios, eBay, Back Market, Vestiaire Collective i máis, i o que vas encontral en cada una.",
     guidesTitle: "Guías pa compral de segunda mau",
     guidesDescription:
-      "Guías prácticas, en castellanu, pa compral de segunda mau sin sustus: cómu evital estafas i qué revisal en móvilis, portátilis, bicicletas i mueblis usaus.",
+      "Guías prácticas, en castellanu, pa compral de segunda mau sin sustus: cómu evital estafas i qué revisal en móvilis, consolas, electrodomésticus, roupa, cousas de nenus i máis.",
     ogSubtitle:
       "Pega un enlaci, subi una fotu ou describi-lu: buscamu-lu en {n} webs de segunda mau i ti dicimus cantu aforras.",
     organization:

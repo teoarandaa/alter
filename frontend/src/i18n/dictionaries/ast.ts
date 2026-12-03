@@ -18,7 +18,7 @@ const ast: Dictionary = {
       "Les {n} webs de segunda mano nes que busca Alter: Wallapop, Vinted, Milanuncios, eBay, Back Market, Vestiaire Collective y más, y lo que vas atopar en caúna.",
     guidesTitle: "Guíes pa mercar de segunda mano",
     guidesDescription:
-      "Guíes práctiques, en castellanu, pa mercar de segunda mano ensin sustos: cómo evitar estafes y qué revisar en móviles, portátiles, bicicletes y muebles usaos.",
+      "Guíes práctiques, en castellanu, pa mercar de segunda mano ensin sustos: cómo evitar estafes y qué revisar en móviles, consoles, electrodomésticos, ropa, coses de neños y más.",
     ogSubtitle:
       "Pega un enllaz, xubi una semeya o descríbilu: buscámoslu en {n} webs de segunda mano y dicímoste cuánto aforres.",
     organization:

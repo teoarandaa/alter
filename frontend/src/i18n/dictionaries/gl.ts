@@ -15,7 +15,7 @@ const gl: Dictionary = {
       "As {n} webs de segunda man nas que busca Alter: Wallapop, Vinted, Milanuncios, eBay, Back Market, Vestiaire Collective e máis, e que atoparás en cada unha.",
     guidesTitle: "Guías para mercar de segunda man",
     guidesDescription:
-      "Guías prácticas, en castelán, para mercar de segunda man sen sustos: como evitar estafas e que revisar en móbiles, portátiles, bicicletas e mobles usados.",
+      "Guías prácticas, en castelán, para mercar de segunda man sen sustos: como evitar estafas e que revisar en móbiles, consolas, electrodomésticos, roupa, cousas de bebé e máis.",
     ogSubtitle:
       "Pega unha ligazón, sube unha foto ou descríbeo: buscámolo en {n} webs de segunda man e dicímosche canto aforras.",
     organization:

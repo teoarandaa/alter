@@ -18,7 +18,7 @@ const an: Dictionary = {
       "As {n} webs de segunda man an que busca Alter: Wallapop, Vinted, Milanuncios, eBay, Back Market, Vestiaire Collective y más, y o que i trobarás en cadaguna.",
     guidesTitle: "Guías ta crompar de segunda man",
     guidesDescription:
-      "Guías practicas, en castellano, ta crompar de segunda man sinse sustos: cómo evitar estafas y qué revisar en mobils, portatils, bicicletas y mobles usaus.",
+      "Guías practicas, en castellano, ta crompar de segunda man sinse sustos: cómo evitar estafas y qué revisar en mobils, consolas, electrodomesticos, roba, cosas de ninos y más.",
     ogSubtitle:
       "Apega un vinclo, puya una foto u describe-lo: lo buscamos en {n} webs de segunda man y te dicimos quánto aforras.",
     organization:

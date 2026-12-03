@@ -18,7 +18,7 @@ const oc: Dictionary = {
       "Es {n} webs de segona man a on cerque Alter: Wallapop, Vinted, Milanuncios, eBay, Back Market, Vestiaire Collective e mès, e çò que trobaràs en cada ua.",
     guidesTitle: "Guides entà crompar de segona man",
     guidesDescription:
-      "Guides practiques, en castelhan, entà crompar de segona man sense ensurts: com evitar estafes e çò que cau revisar en mobils, portatils, bicicletes e mòbles usats.",
+      "Guides practiques, en castelhan, entà crompar de segona man sense ensurts: com evitar estafes e çò que cau revisar en mobils, consòles, electrodomestics, ròba, causes de mainatges e mès.",
     ogSubtitle:
       "Pega un ligam, puja ua fòto o descriu-lo: lo cercam en {n} webs de segona man e te calculam quant estauvies.",
     organization:

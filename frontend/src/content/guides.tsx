@@ -60,7 +60,7 @@ export const GUIDES: Guide[] = [
     ],
     search: { label: "Buscar de segunda mano", query: "" },
     platforms: ["wallapop", "vinted", "milanuncios", "ebay"],
-    related: ["movil-segunda-mano", "portatil-segunda-mano", "muebles-segunda-mano"],
+    related: ["movil-segunda-mano", "ropa-segunda-mano", "electrodomesticos-segunda-mano"],
     body: (
       <>
         <h2>Antes de escribir al vendedor</h2>
@@ -185,7 +185,7 @@ export const GUIDES: Guide[] = [
     ],
     search: { label: "Buscar un móvil de segunda mano", query: "iPhone 13 128 GB" },
     platforms: ["backmarket", "refurbed", "amazonrenewed", "cex", "wallapop", "ebay"],
-    related: ["comprar-segunda-mano-sin-riesgos", "portatil-segunda-mano"],
+    related: ["comprar-segunda-mano-sin-riesgos", "portatil-segunda-mano", "consola-segunda-mano"],
     body: (
       <>
         <h2>Particular, tienda o reacondicionado</h2>
@@ -355,6 +355,441 @@ export const GUIDES: Guide[] = [
     ),
   },
   {
+    slug: "consola-segunda-mano",
+    navLabel: "Consolas",
+    title: "Comprar una consola de segunda mano: qué revisar antes de pagar",
+    metaTitle: "Comprar una consola de segunda mano: qué revisar",
+    description:
+      "Qué revisar en una PlayStation, Xbox o Switch usada: cuentas vinculadas, bloqueos online, mandos con drift, lector y puertos. Y qué mirar en consolas retro.",
+    excerpt: "Cuentas y bloqueos, mandos con drift, lector de discos y puertos, y cómo no comprar una réplica de consola retro.",
+    published: "2026-12-03",
+    modified: "2026-12-03",
+    readingMinutes: 5,
+    summary: [
+      "Pide que borre su cuenta y restablezca la consola de fábrica delante de ti, y conéctala a internet para comprobar que no está bloqueada para jugar online.",
+      "Prueba los mandos: si el personaje o la cámara se mueven sin tocar los joysticks (el llamado drift), habrá que repararlos o cambiarlos.",
+      "Mete un juego en disco si tiene lector, prueba los puertos y escucha el ventilador después de unos minutos jugando.",
+      "Los juegos digitales van ligados a la cuenta del vendedor y no se pueden traspasar: valora solo la consola y los juegos físicos.",
+    ],
+    search: { label: "Buscar una consola de segunda mano", query: "PS5 con lector de discos" },
+    platforms: ["cex", "backmarket", "rebuy", "wallapop", "ebay", "todocoleccion"],
+    related: ["movil-segunda-mano", "comprar-segunda-mano-sin-riesgos", "electrodomesticos-segunda-mano"],
+    body: (
+      <>
+        <h2>Qué modelo te conviene</h2>
+        <p>
+          Antes de buscar, decide qué modelo quieres: con lector de discos o sin él (las ediciones digitales solo admiten
+          juegos descargados), cuánto almacenamiento necesitas y, en Nintendo, qué versión de Switch (la Lite, por ejemplo,
+          no se puede conectar a la tele). Después compara el mismo modelo en varias webs: entre un particular y una tienda de
+          reacondicionados la diferencia de precio a veces es pequeña.
+        </p>
+
+        <h2>Cuentas y bloqueos</h2>
+        <ul>
+          <li>
+            <strong>La cuenta del vendedor:</strong> pídele que cierre su sesión, que la quite como consola principal de su
+            cuenta y que la restablezca de fábrica delante de ti. Así te aseguras de que la configuras tú desde cero.
+          </li>
+          <li>
+            <strong>Bloqueos online:</strong> Sony, Microsoft y Nintendo pueden vetar las consolas que se han modificado o
+            usado para hacer trampas, y entonces no pueden jugar online ni entrar en la tienda. Conéctala a internet y entra
+            en la tienda antes de pagar.
+          </li>
+          <li>
+            <strong>Consolas «modificadas» o «chipeadas»:</strong> a veces se anuncian como una ventaja, pero suelen estar
+            vetadas para jugar online y dar problemas al actualizar.
+          </li>
+          <li>
+            <strong>Número de serie:</strong> debe coincidir con el de la caja y la factura. Si no hay factura, pregunta dónde
+            y cuándo la compró.
+          </li>
+        </ul>
+
+        <h2>La prueba antes de pagar</h2>
+        <ul>
+          <li>
+            <strong>Mandos:</strong> mueve los joysticks y suéltalos; el personaje o la cámara no deben seguir moviéndose solos.
+            Ese fallo, el drift, es muy habitual en los Joy-Con de Switch y en los mandos de PlayStation. Prueba también todos
+            los botones, los gatillos y la vibración.
+          </li>
+          <li><strong>Lector de discos:</strong> mete un juego y comprueba que lo lee sin ruidos raros.</li>
+          <li>
+            <strong>Imagen y sonido:</strong> conéctala a una tele, o pide verla funcionando conectada a una. El puerto HDMI es
+            de las piezas que más se estropean.
+          </li>
+          <li>
+            <strong>Ventilador:</strong> juega unos minutos. Si suena muy fuerte o se apaga sola, probablemente tiene polvo
+            acumulado o necesita mantenimiento.
+          </li>
+          <li>
+            <strong>Switch:</strong> revisa la pantalla (arañazos y píxeles muertos), que la base la conecte a la tele y que los
+            Joy-Con encajen y se carguen.
+          </li>
+          <li><strong>Almacenamiento:</strong> mira en los ajustes la capacidad y el espacio libre.</li>
+        </ul>
+
+        <h2>Los juegos</h2>
+        <p>
+          Los juegos en disco o cartucho se pueden revender: mira que el disco no esté rayado y que la caja sea la original.
+          Los digitales, en cambio, van ligados a la cuenta del vendedor; aunque los veas instalados, dejarás de poder jugarlos
+          cuando él cierre su sesión. Desconfía de quien vende su cuenta con juegos: va contra las condiciones de Sony,
+          Microsoft y Nintendo, y la pueden bloquear o recuperar.
+        </p>
+
+        <h2>Consolas retro</h2>
+        <ul>
+          <li>
+            <strong>Región:</strong> las consolas y los juegos europeos (PAL) no siempre funcionan con los de Japón o Estados
+            Unidos (NTSC), y algunas consolas de importación necesitan otro transformador.
+          </li>
+          <li>
+            <strong>Original o réplica:</strong> hay muchas reproducciones de consolas y cartuchos. Compara las fotos con las de
+            un original (etiqueta, plástico, tornillos) y desconfía de los juegos muy buscados a precio bajo.
+          </li>
+          <li>
+            <strong>Estado:</strong> que el plástico amarillee es normal con los años. Lo importante es que encienda, lea los
+            juegos y los mandos respondan: pide verla funcionando.
+          </li>
+          <li>
+            <strong>Caja y manuales:</strong> para coleccionistas suben mucho el precio. Si solo quieres jugar, no te hacen
+            falta.
+          </li>
+        </ul>
+
+        <h2>Dónde comprarla</h2>
+        <p>
+          En CeX, Rebuy o Back Market la consola llega revisada y con garantía, aunque suele costar algo más. A un particular,
+          en Wallapop o eBay, te puede salir más barata si haces tú estas comprobaciones; para el retro, Todocolección y eBay
+          tienen mucha oferta. Y para pagar, sigue los consejos de{" "}
+          <Link href="/guias/comprar-segunda-mano-sin-riesgos">cómo comprar de segunda mano sin que te estafen</Link>.
+        </p>
+      </>
+    ),
+  },
+  {
+    slug: "electrodomesticos-segunda-mano",
+    navLabel: "Electrodomésticos",
+    title: "Comprar electrodomésticos de segunda mano: qué revisar",
+    metaTitle: "Electrodomésticos de segunda mano: qué revisar",
+    description:
+      "Qué comprobar antes de comprar una lavadora, un frigorífico o un pequeño electrodoméstico usado: antigüedad, consumo, juntas, ruidos y cómo transportarlo.",
+    excerpt: "Antigüedad y consumo, la prueba en persona y cómo transportar una lavadora o un frigorífico sin estropearlos.",
+    published: "2026-12-03",
+    modified: "2026-12-03",
+    readingMinutes: 5,
+    summary: [
+      "Mira la placa de características: indica el modelo y muchas veces el año de fabricación. Con el modelo puedes buscar su consumo y su manual.",
+      "Pide verlo funcionando: que la lavadora gire sin ruidos, que el frigorífico enfríe y que las gomas de las puertas cierren bien.",
+      "Transporta el frigorífico de pie y, si ha ido tumbado, déjalo reposar unas horas antes de enchufarlo. La lavadora, con los tornillos de transporte.",
+      "Los aparatos que se manejan con una app deben quedar desvinculados de la cuenta del vendedor.",
+    ],
+    search: { label: "Buscar electrodomésticos de segunda mano", query: "lavadora 8 kg" },
+    platforms: ["wallapop", "milanuncios", "cashconverters", "amazonrenewed", "secondbest"],
+    related: ["muebles-segunda-mano", "comprar-segunda-mano-sin-riesgos", "consola-segunda-mano"],
+    body: (
+      <>
+        <h2>Antigüedad y consumo</h2>
+        <p>
+          Detrás del aparato o en el marco de la puerta hay una placa de características con la marca, el modelo y el número de
+          serie, y muchas veces también la fecha de fabricación. Con el modelo puedes buscar en internet su etiqueta energética,
+          sus medidas y el manual.
+        </p>
+        <p>
+          Ten en cuenta que en 2021 cambió la etiqueta energética de lavadoras, lavavajillas y frigoríficos: la escala antigua
+          llegaba hasta A+++ y la nueva va de la A a la G, así que un A+++ antiguo no equivale a una A nueva. En los aparatos
+          que funcionan muchas horas, como el frigorífico, el consumo puede pesar más que el precio a lo largo de los años.
+        </p>
+
+        <h2>Lavadoras y lavavajillas</h2>
+        <ul>
+          <li>
+            <strong>Tambor:</strong> gíralo con la mano; debe moverse suave y sin ruido. Si al empujarlo arriba y abajo tiene
+            holgura o suena, los rodamientos están gastados, y cambiarlos sale caro.
+          </li>
+          <li><strong>Goma de la puerta:</strong> busca moho, roturas y mal olor.</li>
+          <li>
+            <strong>Filtro y cajetín del detergente:</strong> la cal y la suciedad acumuladas dicen mucho de cómo se ha
+            cuidado.
+          </li>
+          <li>
+            <strong>Funcionamiento:</strong> pide que la pongan a centrifugar un momento; no debe vibrar en exceso ni perder
+            agua.
+          </li>
+          <li>
+            <strong>Lavavajillas:</strong> que los brazos giren libres, que las juntas estén enteras y que no haya mucha cal en
+            el interior.
+          </li>
+        </ul>
+
+        <h2>Frigoríficos y congeladores</h2>
+        <ul>
+          <li>
+            <strong>Que enfríe:</strong> pide que lo tengan enchufado un rato antes de que llegues y compruébalo con la mano o
+            con un termómetro.
+          </li>
+          <li>
+            <strong>Gomas de las puertas:</strong> cierra la puerta sobre una hoja de papel. Si sale sin resistencia, la junta
+            no ajusta y el frigorífico gastará más.
+          </li>
+          <li>
+            <strong>Ruidos:</strong> un zumbido suave es normal; los golpes o un motor que no para nunca, no.
+          </li>
+          <li><strong>Interior:</strong> baldas y cajones completos y sin grietas, y sin olor a humedad.</li>
+        </ul>
+
+        <h2>Pequeños electrodomésticos</h2>
+        <ul>
+          <li>
+            <strong>Aparatos con app</strong> (robots aspiradores, cafeteras, algunos robots de cocina): el vendedor tiene que
+            desvincularlos de su cuenta y restablecerlos; si no, puede que no consigas configurarlos con la tuya.
+          </li>
+          <li>
+            <strong>Robots aspiradores:</strong> pregunta por la batería y mira cepillos y filtros. Se gastan, pero se compran
+            aparte.
+          </li>
+          <li>
+            <strong>Cafeteras superautomáticas:</strong> pide que la descalcifiquen antes de venderla. Muchas muestran en el
+            menú cuántos cafés llevan hechos.
+          </li>
+          <li>
+            <strong>Robots de cocina:</strong> que tengan todas las piezas (vaso, cuchillas, tapa y accesorios) y que el vaso no
+            pierda. Algunas funciones dependen de una suscripción aparte.
+          </li>
+          <li><strong>Cables y enchufes:</strong> sin cortes ni empalmes caseros.</li>
+        </ul>
+
+        <h2>Transporte e instalación</h2>
+        <ul>
+          <li>
+            <strong>Frigorífico:</strong> mejor de pie. Si tiene que ir tumbado, déjalo reposar en vertical unas horas antes de
+            enchufarlo para que el aceite del compresor vuelva a su sitio.
+          </li>
+          <li>
+            <strong>Lavadora:</strong> pregunta si conserva los tornillos de transporte, que bloquean el tambor durante el
+            viaje.
+          </li>
+          <li>
+            <strong>Aparatos de gas</strong> (cocinas, calentadores): la instalación la tiene que hacer un instalador
+            autorizado.
+          </li>
+          <li>
+            <strong>El coste del traslado:</strong> un electrodoméstico grande pesa mucho y no cabe en cualquier coche. Súmalo
+            al precio al compararlo con uno nuevo.
+          </li>
+        </ul>
+
+        <h2>Tienda o particular</h2>
+        <p>
+          En tiendas de segunda mano como Cash Converters, o en los reacondicionados de Amazon, tienes garantía de al menos un
+          año. Un particular suele ser más barato, pero sin garantía: haz todas estas comprobaciones antes de pagar.
+        </p>
+      </>
+    ),
+  },
+  {
+    slug: "ropa-segunda-mano",
+    navLabel: "Ropa y zapatillas",
+    title: "Comprar ropa de segunda mano: cómo acertar con la talla y el estado",
+    metaTitle: "Comprar ropa de segunda mano: talla y estado",
+    description:
+      "Cómo acertar con la talla al comprar ropa y zapatillas en Vinted o Wallapop, qué revisar en las fotos, cómo detectar imitaciones de marca y cómo pagar sin riesgos.",
+    excerpt: "Medidas en plano para acertar con la talla, qué mirar en las fotos y cómo detectar imitaciones de zapatillas y bolsos.",
+    published: "2026-12-03",
+    modified: "2026-12-03",
+    readingMinutes: 5,
+    summary: [
+      "No te fíes solo de la talla de la etiqueta: pide las medidas de la prenda en plano y compáralas con una tuya que te quede bien.",
+      "Pide fotos con luz natural de la etiqueta, el cuello, los puños y las axilas: ahí se ven el desgaste y las manchas.",
+      "En zapatillas y bolsos de marca, desconfía de los precios muy bajos y compara etiquetas, costuras y logos con los de un original.",
+      "Paga dentro de la plataforma y revisa el paquete en cuanto llegue, antes de confirmar que todo está bien.",
+    ],
+    search: { label: "Buscar ropa de segunda mano", query: "abrigo de lana talla M" },
+    platforms: ["vinted", "wallapop", "percentil", "vestiaire", "ebay"],
+    related: ["comprar-segunda-mano-sin-riesgos", "articulos-bebe-segunda-mano"],
+    body: (
+      <>
+        <h2>Cómo acertar con la talla</h2>
+        <p>
+          Las tallas cambian mucho de una marca a otra, y una prenda muy lavada puede haber encogido o dado de sí. Lo más fiable
+          son las medidas:
+        </p>
+        <ul>
+          <li>
+            <strong>Camisetas, jerséis y abrigos:</strong> el ancho de axila a axila y el largo desde el hombro, con la prenda
+            extendida sobre una mesa.
+          </li>
+          <li><strong>Pantalones:</strong> la cintura (de lado a lado, en plano), el tiro y el largo de la pierna por dentro.</li>
+          <li>
+            <strong>Calzado:</strong> el largo de la plantilla en centímetros. El número cambia según la marca y el país (EU,
+            UK, US); los centímetros, no.
+          </li>
+        </ul>
+        <p>
+          Mide de la misma forma una prenda tuya que te quede bien y compara. Si el anuncio no trae medidas, pídelas antes de
+          comprar.
+        </p>
+
+        <h2>Qué mirar en las fotos</h2>
+        <ul>
+          <li>
+            <strong>Luz natural:</strong> el flash y los filtros esconden manchas y cambian el color. Si hace falta, pide más
+            fotos.
+          </li>
+          <li>
+            <strong>Etiqueta de composición:</strong> dice el tejido (lana, algodón, poliéster…) y cómo lavarlo. Un abrigo de
+            lana no abriga igual que uno de fibras sintéticas.
+          </li>
+          <li>
+            <strong>Zonas de desgaste:</strong> cuello, puños, axilas, entrepierna y bajos. Busca bolitas, brillos, manchas
+            amarillentas y descosidos.
+          </li>
+          <li>
+            <strong>Calzado:</strong> la suela (si está más gastada por un lado), el talón por dentro, la plantilla y las
+            arrugas de la puntera.
+          </li>
+          <li>
+            <strong>Olor:</strong> pregunta si en casa se fuma o hay mascotas. El olor a tabaco o a humedad no siempre se va con
+            un lavado.
+          </li>
+        </ul>
+
+        <h2>Marcas e imitaciones</h2>
+        <p>Las zapatillas, los bolsos y las prendas de marcas conocidas son lo que más se falsifica. Antes de pagar:</p>
+        <ul>
+          <li>
+            Pide fotos de la etiqueta interior, del código del modelo y de las costuras, y compáralas con las de la web de la
+            marca o con fotos de un original.
+          </li>
+          <li>Fíjate en los logos, la tipografía y los remates: en las imitaciones suelen ser menos precisos.</li>
+          <li>
+            Desconfía si un modelo muy buscado está muy barato, si las fotos son de catálogo o si el vendedor tiene muchas
+            unidades nuevas de lo mismo.
+          </li>
+          <li>Para moda de lujo, Vestiaire Collective verifica la autenticidad de los artículos.</li>
+        </ul>
+
+        <h2>Pagar, recibir y lavar</h2>
+        <ul>
+          <li>
+            Paga con la protección al comprador de Vinted o con los envíos de Wallapop: si el paquete no llega o no es lo que
+            se anunciaba, puedes reclamar.
+          </li>
+          <li>Revisa el paquete en cuanto llegue y antes de confirmarlo en la app: el plazo para avisar de un problema es corto.</li>
+          <li>Lava la ropa antes de estrenarla y, en el calzado, limpia o cambia las plantillas.</li>
+          <li>Muchos vendedores rebajan el precio si compras varias prendas en el mismo envío: preguntar ahorra gastos de envío.</li>
+        </ul>
+
+        <h2>Ropa de niños</h2>
+        <p>
+          Los niños crecen tan rápido que su ropa apenas se gasta: es de lo que más compensa comprar usado. Los lotes por
+          tallas (por ejemplo, «lote 2-3 años») salen muy baratos. Revisa cremalleras, broches y botones: que no estén sueltos,
+          porque los más pequeños se los pueden llevar a la boca. Para carritos, cunas y sillas, mira la{" "}
+          <Link href="/guias/articulos-bebe-segunda-mano">guía de artículos de bebé</Link>.
+        </p>
+      </>
+    ),
+  },
+  {
+    slug: "articulos-bebe-segunda-mano",
+    navLabel: "Artículos de bebé",
+    title: "Artículos de bebé de segunda mano: qué comprar usado y qué no",
+    metaTitle: "Artículos de bebé de segunda mano: qué revisar",
+    description:
+      "Carritos, cunas, tronas, sillas de coche y juguetes de segunda mano: qué compensa comprar usado, qué revisar y qué conviene comprar nuevo por seguridad.",
+    excerpt: "Qué compensa comprar usado, qué revisar en carritos y cunas y por qué la silla de coche merece especial cuidado.",
+    published: "2026-12-03",
+    modified: "2026-12-03",
+    readingMinutes: 5,
+    summary: [
+      "Carritos, cunas, tronas, bañeras y ropa se usan pocos meses y se encuentran en muy buen estado: es de lo que más compensa comprar usado.",
+      "La silla de coche, solo si conoces su historia: no debe haber tenido ningún accidente, y mejor que esté homologada con la norma R129 (i-Size).",
+      "El colchón de la cuna, mejor nuevo y de la medida exacta de la cuna.",
+      "Busca el modelo en Safety Gate, el sistema de alertas de la Unión Europea, por si se ha retirado por algún problema de seguridad.",
+    ],
+    search: { label: "Buscar artículos de bebé de segunda mano", query: "carrito de bebé con capazo" },
+    platforms: ["wallapop", "vinted", "milanuncios", "ebay"],
+    related: ["ropa-segunda-mano", "muebles-segunda-mano", "comprar-segunda-mano-sin-riesgos"],
+    body: (
+      <>
+        <h2>Qué compensa comprar usado</h2>
+        <p>
+          Muchas cosas de bebé se usan solo unos meses y se venden casi nuevas: carritos, cunas y minicunas, tronas, hamacas,
+          bañeras, mochilas portabebés, ropa y juguetes. Es una de las categorías en las que más se ahorra. Antes de comprar,
+          busca el modelo exacto en Safety Gate, el portal de alertas de la Unión Europea sobre productos peligrosos, por si se
+          ha retirado del mercado.
+        </p>
+
+        <h2>Carritos</h2>
+        <ul>
+          <li>
+            <strong>Plegado y frenos:</strong> pliégalo y despliégalo varias veces; debe quedar bien bloqueado. Pon el freno y
+            comprueba que no se mueve.
+          </li>
+          <li><strong>Ruedas y chasis:</strong> que las ruedas giren sin bailar y que no haya grietas en el plástico ni óxido.</li>
+          <li><strong>Arneses y hebillas:</strong> que abran y cierren bien y que las cintas no estén deshilachadas.</li>
+          <li>
+            <strong>Qué incluye:</strong> pregunta si trae capazo, silla, adaptadores y burbuja para la lluvia. Los accesorios
+            no siempre son compatibles entre marcas.
+          </li>
+          <li><strong>Tela:</strong> pregunta si las fundas se pueden quitar y lavar.</li>
+        </ul>
+
+        <h2>Cunas, minicunas y colchones</h2>
+        <ul>
+          <li>
+            <strong>Estructura:</strong> firme, sin tornillos sueltos ni astillas, y con todas las piezas y las instrucciones de
+            montaje.
+          </li>
+          <li>
+            <strong>Barrotes:</strong> la norma europea de cunas (EN 716) fija una separación de entre 4,5 y 6,5 cm para que el
+            bebé no pueda meter la cabeza. Mídela si la cuna es antigua.
+          </li>
+          <li><strong>Colchón:</strong> mejor nuevo y de la medida exacta de la cuna, sin huecos en los lados.</li>
+          <li>
+            <strong>Pintura:</strong> en cunas antiguas o restauradas, pregunta qué pintura se ha usado: los bebés muerden los
+            barrotes.
+          </li>
+        </ul>
+
+        <h2>Sillas de coche</h2>
+        <p>Es el producto en el que más exigente hay que ser:</p>
+        <ul>
+          <li>
+            <strong>Su historia:</strong> no compres una silla que haya tenido un accidente, aunque parezca intacta, porque los
+            daños pueden no verse. Si no conoces al vendedor y no te lo puede asegurar, mejor nueva.
+          </li>
+          <li>
+            <strong>Homologación:</strong> mira la etiqueta naranja. Desde septiembre de 2024 ya no se venden sillas nuevas con
+            la norma antigua (R44); se pueden seguir usando, pero si compras una, mejor que sea R129 (i-Size), con pruebas más
+            exigentes.
+          </li>
+          <li>
+            <strong>Antigüedad:</strong> muchos fabricantes indican en el manual o en una etiqueta durante cuántos años se
+            puede usar la silla, porque el plástico se degrada con el tiempo.
+          </li>
+          <li><strong>Completa:</strong> con el reductor, los cinturones, la base o el anclaje Isofix si lo lleva, y el manual.</li>
+        </ul>
+
+        <h2>Tronas, hamacas y juguetes</h2>
+        <ul>
+          <li><strong>Tronas y hamacas:</strong> que el arnés funcione y que no se tambaleen al empujarlas.</li>
+          <li>
+            <strong>Juguetes:</strong> que lleven el marcado CE y la edad recomendada. Para menores de tres años, nada con piezas
+            pequeñas que se puedan soltar.
+          </li>
+          <li>
+            <strong>Pilas de botón:</strong> el compartimento debe cerrarse con un tornillo o un cierre que un niño no pueda
+            abrir. Tragarse una de estas pilas es muy peligroso.
+          </li>
+          <li>
+            <strong>Limpieza:</strong> lava las fundas, los peluches y todo lo que el bebé se pueda llevar a la boca antes de
+            usarlo.
+          </li>
+        </ul>
+      </>
+    ),
+  },
+  {
     slug: "bicicleta-segunda-mano",
     navLabel: "Bicicletas",
     title: "Comprar una bicicleta de segunda mano: qué revisar",
@@ -459,7 +894,7 @@ export const GUIDES: Guide[] = [
     ],
     search: { label: "Buscar muebles de segunda mano", query: "sofá de tres plazas" },
     platforms: ["wallapop", "milanuncios", "todocoleccion", "etsyvintage"],
-    related: ["comprar-segunda-mano-sin-riesgos", "bicicleta-segunda-mano"],
+    related: ["comprar-segunda-mano-sin-riesgos", "electrodomesticos-segunda-mano", "articulos-bebe-segunda-mano"],
     body: (
       <>
         <h2>Las medidas, antes que nada</h2>
