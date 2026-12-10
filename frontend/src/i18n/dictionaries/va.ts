@@ -331,6 +331,8 @@ const va: Dictionary = {
       how: "Com funciona",
       impact: "Impacte",
       faq: "Preguntes freqüents",
+      about: "Sobre Alter",
+      contact: "Contacte",
     },
     guides: "Guies",
     platforms: "Busquem en",
@@ -363,6 +365,7 @@ const va: Dictionary = {
   spanishOnly: {
     guide: "Esta guia només està disponible en castellà.",
     legal: "Este text legal només està disponible en castellà, que és la versió vàlida.",
+    page: "Esta pàgina només està disponible en castellà.",
   },
 };
 

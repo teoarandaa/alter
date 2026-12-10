@@ -331,6 +331,8 @@ const gl: Dictionary = {
       how: "Como funciona",
       impact: "Impacto",
       faq: "Preguntas frecuentes",
+      about: "Sobre Alter",
+      contact: "Contacto",
     },
     guides: "Guías",
     platforms: "Buscamos en",
@@ -363,6 +365,7 @@ const gl: Dictionary = {
   spanishOnly: {
     guide: "Esta guía só está dispoñible en castelán.",
     legal: "Este texto legal só está dispoñible en castelán, que é a versión válida.",
+    page: "Esta páxina só está dispoñible en castelán.",
   },
 };
 

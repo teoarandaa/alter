@@ -334,6 +334,8 @@ const fala: Dictionary = {
       how: "Cómu funciona",
       impact: "Impactu",
       faq: "Preguntas frecuentis",
+      about: "Sobre Alter",
+      contact: "Contactu",
     },
     guides: "Guías",
     platforms: "Buscamus en",
@@ -366,6 +368,7 @@ const fala: Dictionary = {
   spanishOnly: {
     guide: "Esta guía só está en castellanu.",
     legal: "Esti testu legal só está en castellanu, que é a versión que vali.",
+    page: "Esta páxina só está en castellanu.",
   },
 };
 

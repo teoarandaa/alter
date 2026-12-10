@@ -76,6 +76,11 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: GOOGLEFC_PRESENT }} />
         {/* …y su «protección de errores», por si el bloqueador impide cargar ese mensaje */}
         <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: ADSENSE_ERROR_PROTECTION }} />
+        {/* Las animaciones de aparición (Reveal) pintan el texto con opacity:0 hasta que se ejecuta JavaScript.
+            Sin JavaScript (algunos robots, como el de AdSense) todo tiene que verse igualmente. */}
+        <noscript>
+          <style>{`[style*="opacity:0"]{opacity:1!important;transform:none!important}`}</style>
+        </noscript>
       </head>
       <body className="flex min-h-full flex-col font-sans">
         <MotionProvider>{children}</MotionProvider>

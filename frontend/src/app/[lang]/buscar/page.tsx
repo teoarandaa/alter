@@ -7,8 +7,9 @@ import Nav from "@/components/Nav";
 import Reveal from "@/components/Reveal";
 import SearchPanel from "@/components/SearchPanel";
 import SearchPanelFromUrl from "@/components/SearchPanelFromUrl";
+import SearchTips from "@/content/search-tips";
 import { fill } from "@/i18n/format";
-import { isLocale, localizedPath } from "@/i18n/locales";
+import { DEFAULT_LOCALE, isLocale, localizedPath } from "@/i18n/locales";
 import { getDictionary, getI18n } from "@/i18n/server";
 import { illustration } from "@/lib/illustrations";
 import { availableLogos } from "@/lib/logos";
@@ -56,6 +57,8 @@ export default async function BuscarPage() {
             {t.searchPage.guides}
           </Link>
         </Reveal>
+        {/* Consejos para buscar mejor (solo en castellano, como las guías) */}
+        {locale === DEFAULT_LOCALE && <SearchTips />}
       </main>
 
       <Footer />

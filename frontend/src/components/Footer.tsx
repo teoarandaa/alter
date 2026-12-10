@@ -27,6 +27,8 @@ export default async function Footer({
     { href: "/#como-funciona", label: t.footer.links.how },
     { href: "/#impacto", label: t.footer.links.impact },
     { href: "/#preguntas", label: t.footer.links.faq },
+    { href: "/sobre-alter", label: t.footer.links.about },
+    { href: "/contacto", label: t.footer.links.contact },
   ];
 
   return (

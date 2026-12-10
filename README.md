@@ -19,8 +19,10 @@ frontend/   Web en Next.js 16 + TypeScript + Tailwind + Motion
    y devuelve una ficha estructurada: nombre, marca, modelo, materiales, precio nuevo y 2-4 búsquedas.
 3. **Búsqueda** (`backend/app/platforms.py`): se lanzan los scrapers de Apify que encajan con el producto:
    Wallapop, Milanuncios, Vinted y eBay siempre, y además Back Market, Refurbed, Amazon Reacondicionados y CeX si
-   es electrónica (CeX también para videojuegos y películas). Si la búsqueda más específica da pocos resultados,
-   se prueba la siguiente más general.
+   es electrónica (CeX también para videojuegos y películas). Si el producto es un coche (no recambios, motos ni
+   equipamiento), se buscan también Coches.net y AutoScout24, por marca y modelo porque no admiten texto libre.
+   Vinted no se consulta para coches ni motos, porque no vende vehículos; las motos se buscan en Wallapop,
+   Milanuncios y eBay. Si la búsqueda más específica da pocos resultados, se prueba la siguiente más general.
 4. **Comparación**: Claude puntúa cada anuncio (mismo producto / similar / descartado) y se calcula el ahorro.
 5. **Orden** (`backend/app/search.py`): primero coincidencias exactas; dentro, las plataformas con más
    prioridad; después las más parecidas y las más baratas.
@@ -94,12 +96,13 @@ Abre http://localhost:3000.
 
 ## Costes a tener en cuenta
 
-- **Claude API**: 2 llamadas por búsqueda (análisis + comparación) con `claude-opus-5-5`.
-  Se puede cambiar con `CLAUDE_MODEL` en `.env`.
+- **Claude API**: 2 llamadas por búsqueda (análisis + comparación) con el modelo de `CLAUDE_MODEL` en `.env`.
+  `.env.example` trae `claude-haiku-5-5`; si la variable no existe, se usa `claude-opus-5-5` (`config.py`).
 - **Apify**: cada scraper cobra por resultado. Precios aproximados por resultado (plan gratuito, noviembre de 2026):
   Back Market 0,0025 $, Refurbed 0,00225 $, Amazon 0,005 $ y CeX 0,001 $; con 8 resultados cada uno, una búsqueda
   de electrónica cuesta unos 0,09 $ más que una normal. `max_results` en `platforms.json` limita cuántos anuncios
-  se piden por plataforma.
+  se piden por plataforma. Coches.net y AutoScout24 tienen además un tope de 0,05 $ por búsqueda
+  (`max_charge_usd`).
 - **Límites del plan gratuito de Apify**: 5 scrapers a la vez y 16 GB de memoria en total. Alter lanza como mucho
   `ALTER_APIFY_MAX_CONCURRENCY` (4 por defecto) a la vez dentro de cada búsqueda, pero con varios usuarios buscando
   al mismo tiempo se superaría el límite: al publicar hace falta un plan de pago.
@@ -211,6 +214,8 @@ muestran en `/plataformas` y en las tarjetas de resultados; si falta el archivo,
 | `percentil.svg` | SVG de su web, pasado a su verde de marca (`#022F11`) porque el original es claro, para fondo oscuro |
 | `cashconverters.svg` | Logotipo de Cash Converters (web de Australia/Reino Unido) en el magenta de la web española |
 | `amazonrenewed.svg`, `etsyvintage.svg` | Wikimedia Commons (dominio público) |
+| `cochesnet.svg` | Logo que usa su propia web |
+| `autoscout24.svg` | Logo horizontal de Wikimedia Commons |
 | `secondbest.webp`, `iberlibro.png` | Imagen oficial de su web: estas marcas no publican el logo en SVG |
 
 Los logos son marcas registradas de sus dueños y se usan solo para identificar cada web. Si se cierra un acuerdo

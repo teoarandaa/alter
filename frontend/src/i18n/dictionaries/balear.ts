@@ -335,6 +335,8 @@ const balear: Dictionary = {
       how: "Com funciona",
       impact: "Impacte",
       faq: "Preguntes freqüents",
+      about: "Sobre Alter",
+      contact: "Contacte",
     },
     guides: "Guies",
     platforms: "Cercam a",
@@ -367,6 +369,7 @@ const balear: Dictionary = {
   spanishOnly: {
     guide: "Aquesta guia només està en castellà.",
     legal: "Aquest text legal només està en castellà, que és sa versió vàlida.",
+    page: "Aquesta pàgina només està en castellà.",
   },
 };
 

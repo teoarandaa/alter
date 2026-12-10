@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { ArrowUpRight, ChevronRight, Search } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 
 import Breadcrumbs from "@/components/Breadcrumbs";
 import Footer from "@/components/Footer";
@@ -45,14 +44,14 @@ function formatDate(iso: string): string {
 }
 
 export default function GuidePage({ params }: PageProps<"/[lang]/guias/[slug]">) {
-  // Todas las guías se generan al compilar (generateStaticParams), así que el HTML ya lleva el texto
-  // completo; el <Suspense> solo hace que la navegación entre páginas sea instantánea.
+  // Sin <Suspense> a propósito: todas las guías se generan al compilar (generateStaticParams) y el texto
+  // tiene que ir directamente en el HTML. Con un <Suspense>, el HTML llevaba un <main> vacío y el artículo
+  // en un bloque oculto que solo se muestra con JavaScript: los robots que no lo ejecutan (como el de
+  // AdSense) veían las guías vacías.
   return (
     <>
       <Nav />
-      <Suspense fallback={<main className="flex-1 bg-white" />}>
-        <GuideContent params={params} />
-      </Suspense>
+      <GuideContent params={params} />
       <Footer />
     </>
   );

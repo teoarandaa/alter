@@ -15,6 +15,8 @@ const UPDATED = {
   home: "2026-11-27",
   plataformas: "2026-11-27",
   legal: "2026-11-26",
+  /** «Sobre Alter» y «Contacto». */
+  info: "2026-12-10",
   /** Cuándo se añadieron los demás idiomas. */
   idiomas: "2026-11-28",
 };
@@ -41,6 +43,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...translated("/plataformas", UPDATED.plataformas),
     { url: absoluteUrl("/guias"), lastModified: latestGuide },
     ...GUIDES.map((g) => ({ url: absoluteUrl(`/guias/${g.slug}`), lastModified: g.modified })),
+    { url: absoluteUrl("/sobre-alter"), lastModified: UPDATED.info },
+    { url: absoluteUrl("/contacto"), lastModified: UPDATED.info },
     { url: absoluteUrl("/privacidad"), lastModified: UPDATED.legal },
     { url: absoluteUrl("/cookies"), lastModified: UPDATED.legal },
     { url: absoluteUrl("/aviso-legal"), lastModified: UPDATED.legal },

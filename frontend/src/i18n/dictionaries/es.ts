@@ -342,6 +342,8 @@ const es = {
       how: "Cómo funciona",
       impact: "Impacto",
       faq: "Preguntas frecuentes",
+      about: "Sobre Alter",
+      contact: "Contacto",
     },
     guides: "Guías",
     platforms: "Buscamos en",
@@ -378,6 +380,7 @@ const es = {
   spanishOnly: {
     guide: "",
     legal: "",
+    page: "",
   },
 };
 

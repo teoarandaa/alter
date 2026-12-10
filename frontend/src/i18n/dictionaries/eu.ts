@@ -331,6 +331,8 @@ const eu: Dictionary = {
       how: "Nola dabil",
       impact: "Eragina",
       faq: "Ohiko galderak",
+      about: "Alterri buruz",
+      contact: "Harremanetarako",
     },
     guides: "Gidak",
     platforms: "Plataformak",
@@ -363,6 +365,7 @@ const eu: Dictionary = {
   spanishOnly: {
     guide: "Gida hau gaztelaniaz bakarrik dago eskuragarri.",
     legal: "Lege-testu hau gaztelaniaz bakarrik dago eskuragarri, eta hori da baliozko bertsioa.",
+    page: "Orri hau gaztelaniaz bakarrik dago eskuragarri.",
   },
 };
 

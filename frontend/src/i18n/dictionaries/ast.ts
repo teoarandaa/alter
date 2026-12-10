@@ -334,6 +334,8 @@ const ast: Dictionary = {
       how: "Cómo funciona",
       impact: "Impautu",
       faq: "Entrugues frecuentes",
+      about: "Sobre Alter",
+      contact: "Contactu",
     },
     guides: "Guíes",
     platforms: "Buscamos en",
@@ -366,6 +368,7 @@ const ast: Dictionary = {
   spanishOnly: {
     guide: "Esta guía namái ta disponible en castellanu.",
     legal: "Esti testu llegal namái ta disponible en castellanu, que ye la versión válida.",
+    page: "Esta páxina namái ta disponible en castellanu.",
   },
 };
 

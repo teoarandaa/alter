@@ -334,6 +334,8 @@ const oc: Dictionary = {
       how: "Com fonciona",
       impact: "Impacte",
       faq: "Preguntes frequentes",
+      about: "Sobre Alter",
+      contact: "Contacte",
     },
     guides: "Guides",
     platforms: "Cercam en",
@@ -366,6 +368,7 @@ const oc: Dictionary = {
   spanishOnly: {
     guide: "Aguesta guida sonque ei disponibla en castelhan.",
     legal: "Aguest tèxte legau sonque ei disponible en castelhan, qu'ei era version valida.",
+    page: "Aguesta pagina sonque ei disponibla en castelhan.",
   },
 };
 

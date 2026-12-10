@@ -334,6 +334,8 @@ const an: Dictionary = {
       how: "Cómo funciona",
       impact: "Impacto",
       faq: "Preguntas freqüents",
+      about: "Sobre Alter",
+      contact: "Contacto",
     },
     guides: "Guías",
     platforms: "Buscamos en",
@@ -366,6 +368,7 @@ const an: Dictionary = {
   spanishOnly: {
     guide: "Ista guía nomás ye disponible en castellano.",
     legal: "Iste texto legal nomás ye disponible en castellano, que ye a versión valida.",
+    page: "Ista pachina nomás ye disponible en castellano.",
   },
 };
 

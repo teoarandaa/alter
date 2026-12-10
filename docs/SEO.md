@@ -40,6 +40,12 @@ competencia y un plan constante. Este documento recoge las tres cosas.
 - **Preguntas frecuentes** en la portada (visibles y en el HTML).
 - **Enlazado interno**: guías en el menú, en la portada y en el pie; cada guía enlaza a otras y al buscador.
 - **Manifiesto web** (icono y nombre al guardar la web en el móvil).
+- **Páginas de confianza** que AdSense y Google valoran: «Sobre Alter» (`/sobre-alter`) y «Contacto»
+  (`/contacto`), enlazadas desde el pie, y consejos de uso en `/buscar` para que la página de la herramienta
+  tenga contenido propio.
+- **Todo el texto va en el HTML**: las guías se sirven sin `<Suspense>` (con él, el artículo iba en un bloque
+  oculto) y las animaciones de aparición se anulan sin JavaScript (`<noscript>` en el layout), para que los
+  robots que no ejecutan JavaScript, como el de AdSense, vean el contenido.
 
 Lo que **no** hemos hecho a propósito, porque Google dice que no sirve: `llms.txt`, meta `keywords`, marcado FAQ
 (ya no da resultados enriquecidos) y textos escritos «para la IA». Para salir en los resúmenes con IA de Google
