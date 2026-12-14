@@ -4,9 +4,10 @@ import { ImageResponse } from "next/og";
 export const OG_SIZE = { width: 1200, height: 630 };
 export const OG_CONTENT_TYPE = "image/png";
 
-/** La «A» con flecha de Alter, en blanco sobre el violeta de la marca. */
+/** La «A» con flecha de Alter, en blanco con sombra oscura sobre el violeta de la marca (igual que app/icon.svg). */
+const STROKES = `<path d="M120 391 L256 124 L390 391" stroke-width="56"/><path d="M356 326 H238 M276 286 L238 326 L276 366" stroke-width="44"/>`;
 const LOGO = `data:image/svg+xml;utf8,${encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#6C3CE1"/><path d="M7.6 24.6 L16 7.6 L24.4 24.6" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M22.3 20.2 H15.6 M17.6 18.2 L15.6 20.2 L17.6 22.2" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="148" fill="#6C3CE1"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#121212" transform="translate(16 16)">${STROKES}</g><g stroke="#FFFFFF">${STROKES}</g></g></svg>`,
 )}`;
 
 /**

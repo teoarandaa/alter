@@ -23,7 +23,7 @@ export default async function Nav() {
           aria-label={t.nav.home}
           className="opacity-90 transition-opacity hover:opacity-100"
         >
-          <LogoMark className="size-10" />
+          <LogoMark className="size-8" />
         </Link>
         <ul className="flex items-center gap-5 text-xs text-ink/80 sm:gap-8">
           {links.map((l) => (
