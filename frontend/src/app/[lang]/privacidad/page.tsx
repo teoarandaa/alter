@@ -79,6 +79,17 @@ export default function PrivacidadPage() {
         <strong>Base legal:</strong> interés legítimo en conocer el uso y el coste del servicio (art. 6.1.f RGPD).
       </p>
 
+      <h3>Estadísticas de productos buscados</h3>
+      <p>
+        Guardamos cifras agregadas por mes sobre qué tipos de productos se buscan (categoría, marca y modelo
+        identificados automáticamente) y los precios de los anuncios encontrados. No guardamos tu texto, tus fotos, tus
+        enlaces ni ningún dato que te identifique, y solo usamos productos buscados por muchas personas. Podemos usar
+        estas estadísticas, siempre agregadas, para estudios e informes sobre el mercado de segunda mano.
+      </p>
+      <p>
+        <strong>Base legal:</strong> interés legítimo (art. 6.1.f RGPD).
+      </p>
+
       <h3>Estadísticas de visitas</h3>
       <p>
         Usamos <Ext href="https://umami.is/privacy">Umami</Ext>, una herramienta de analítica que <strong>no usa cookies</strong>{" "}

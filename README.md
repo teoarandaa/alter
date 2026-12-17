@@ -140,6 +140,27 @@ contar de cero. El primer mes sale inflado porque los usuarios solo se cuentan d
 El panel **solo informa**: para no llevarte sustos, pon también un límite de gasto mensual en Claude Console
 (Settings → Limits) y en Apify (Settings → Usage & billing).
 
+## Panel de estadísticas (`/stats`)
+
+Página privada hermana de `/admin` (misma contraseña: si ya has entrado en uno, el otro no la pide) para ver
+**cómo se usa Alter y qué se busca**: búsquedas del mes y variación con el anterior, porcentaje con resultados,
+reparto por modo (enlace, texto o foto) y por grupo, productos más buscados con su precio medio, mediana
+aproximada, rango y precio nuevo medio, categorías y marcas más buscadas y resultados por web. Se puede elegir el
+mes y descargar todo en CSV para preparar informes de mercado. Cada bloque funciona por separado; más adelante
+se añadirán ahí Umami, Search Console y afiliados.
+
+**Privacidad.** El backend (`insights.py`) solo guarda contadores sumados por mes a partir de lo que identifica
+Claude (grupo, categoría, marca y modelo) y de los precios de los anuncios encontrados: nunca la IP, ningún hash
+del usuario, su texto, sus enlaces, sus fotos ni las URLs de los anuncios. No cuenta las búsquedas en local, en
+modo demo ni las hechas sin IA. El panel solo muestra productos, categorías y marcas buscados al menos 10 veces
+en el mes (se puede bajar a 5, nunca menos). Se guarda en el almacén de Apify `alter-insights`, un registro por
+mes con 5.000 productos como mucho (los menos buscados se juntan en «otros»).
+
+**Preproducción.** Producción y preproducción comparten `APIFY_TOKEN`, así que sus búsquedas irían a los mismos
+almacenes. En el backend de preproducción hay que poner `ALTER_STATS_ENABLED=0`: así no cuenta nada (ni en
+`alter-usage` ni en `alter-insights`), aunque `/admin` y `/stats` siguen mostrando los datos de producción. En
+producción no hace falta ponerla: por defecto está activa.
+
 ## Despliegue
 
 - Backend: cualquier instancia barata (Hetzner, Railway, Fly.io…) con

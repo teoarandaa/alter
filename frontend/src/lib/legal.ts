@@ -13,7 +13,7 @@ export const LEGAL = {
   address: process.env.ALTER_LEGAL_ADDRESS || "[Dirección postal completa]",
   email: "hola@alter2mano.es",
   domain: "alter2mano.es",
-  updated: "26 de noviembre de 2026",
+  updated: "17 de diciembre de 2026",
 };
 
 /** Páginas legales (/aviso-legal…). Su nombre en cada idioma está en el diccionario (footer.legal). */

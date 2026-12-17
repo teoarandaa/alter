@@ -28,7 +28,7 @@ competencia y un plan constante. Este documento recoge las tres cosas.
 - **URL canónica** en todas las páginas, y redirecciones http → https y www → sin www (ya las hacía el hosting).
 - **Preproducción fuera de Google**: solo `alter2mano.es` se deja indexar; cualquier otro dominio sale con
   `noindex` y un `robots.txt` que lo bloquea todo.
-- **Sitemap** con fechas de actualización reales y **robots.txt** que excluye `/admin`.
+- **Sitemap** con fechas de actualización reales y **robots.txt** que excluye los paneles privados `/admin` y `/stats`.
 - **Datos estructurados** (schema.org): Organization, WebSite (nombre del sitio en Google) y WebApplication en la
   portada; Article y BreadcrumbList en cada guía.
 - **Imágenes para redes sociales** generadas automáticamente (`opengraph-image`), una por guía con su título.

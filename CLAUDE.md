@@ -73,6 +73,14 @@ de Anthropic y Apify, sin almacenamiento propio. `usage.py` cuenta usuarios úni
 IP + navegador + sal mensual, guardado en el key-value store de Apify `alter-usage` (el hosting no tiene disco).
 Nunca guardar IPs ni usar cookies para esto.
 
+Panel de estadísticas (`/stats`, hermano de `/admin` y con la misma contraseña): `insights.py` acumula contadores
+anónimos por mes de cada búsqueda hecha con IA (grupo, categoría, marca y modelo de Claude y precios de los
+anuncios) y los vuelca, como `usage.py`, al store de Apify `alter-insights`; `stats.py` arma el informe de
+`GET /api/admin/insights` (y `.csv`) con un umbral de anonimato (`min`, nunca menos de 5). Nunca guardar ahí texto
+del usuario, enlaces, fotos, URLs de anuncios, IPs ni hashes. `ALTER_STATS_ENABLED=0` (preproducción, que comparte
+`APIFY_TOKEN` con producción) hace que ni `usage` ni `insights` cuenten nada; los paneles siguen leyendo. En el
+frontend, la contraseña y las piezas comunes de los dos paneles están en `components/panel/` y `lib/panel.ts`.
+
 Toda la configuración se lee de variables de entorno en `config.py` (ver `backend/.env.example`). Ojo con el
 modelo: el valor por defecto de `CLAUDE_MODEL` en `config.py` es `claude-opus-5-5`, pero `.env.example` (que
 `run.sh` copia como `.env`) trae `claude-haiku-5-5`.
