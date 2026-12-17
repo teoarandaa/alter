@@ -30,6 +30,7 @@ const eu: Dictionary = {
     search: "Bilatu",
     how: "Nola dabil",
     guides: "Gidak",
+    coffee: "Gonbida gaitzazu kafe batera",
   },
 
   language: {

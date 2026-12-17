@@ -33,6 +33,7 @@ const fala: Dictionary = {
     search: "Buscal",
     how: "Cómu funciona",
     guides: "Guías",
+    coffee: "Convida-nus a un café",
   },
 
   language: {

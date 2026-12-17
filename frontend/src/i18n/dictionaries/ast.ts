@@ -33,6 +33,7 @@ const ast: Dictionary = {
     search: "Buscar",
     how: "Cómo funciona",
     guides: "Guíes",
+    coffee: "Convídanos a un café",
   },
 
   language: {

@@ -30,6 +30,7 @@ const ca: Dictionary = {
     search: "Cercar",
     how: "Com funciona",
     guides: "Guies",
+    coffee: "Convida'ns a un cafè",
   },
 
   language: {

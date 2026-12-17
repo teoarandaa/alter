@@ -34,6 +34,7 @@ const balear: Dictionary = {
     search: "Cercar",
     how: "Com funciona",
     guides: "Guies",
+    coffee: "Convida-mos a un cafè",
   },
 
   language: {

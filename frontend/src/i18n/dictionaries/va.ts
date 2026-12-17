@@ -30,6 +30,7 @@ const va: Dictionary = {
     search: "Buscar",
     how: "Com funciona",
     guides: "Guies",
+    coffee: "Convida'ns a un café",
   },
 
   language: {

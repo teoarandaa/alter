@@ -33,6 +33,7 @@ const oc: Dictionary = {
     search: "Cercar",
     how: "Com fonciona",
     guides: "Guides",
+    coffee: "Convida-mos a un cafè",
   },
 
   language: {

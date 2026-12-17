@@ -30,6 +30,7 @@ const gl: Dictionary = {
     search: "Buscar",
     how: "Como funciona",
     guides: "Guías",
+    coffee: "Convídanos a un café",
   },
 
   language: {

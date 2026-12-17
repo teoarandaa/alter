@@ -37,6 +37,7 @@ const es = {
     search: "Buscar",
     how: "Cómo funciona",
     guides: "Guías",
+    coffee: "Invítanos a un café",
   },
 
   language: {

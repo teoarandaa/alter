@@ -25,7 +25,7 @@ export default async function Nav() {
         >
           <LogoMark className="size-8" />
         </Link>
-        <ul className="flex items-center gap-5 text-xs text-ink/80 sm:gap-8">
+        <ul className="flex items-center gap-4 text-xs text-ink/80 sm:gap-8">
           {links.map((l) => (
             <li key={l.href}>
               <Link href={localizedPath(locale, l.href)} className="transition-colors hover:text-ink">
@@ -33,6 +33,18 @@ export default async function Nav() {
               </Link>
             </li>
           ))}
+          <li>
+            <a
+              href="https://buymeacoffee.com/alter2mano"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[#FFDD00] px-2 py-1 sm:px-3 font-medium text-black transition-opacity hover:opacity-85"
+            >
+              <span aria-hidden="true">☕</span>
+              {/* En móvil no cabe el texto: solo se ve la taza, pero el enlace conserva su nombre. */}
+              <span className="sr-only sm:not-sr-only">{t.nav.coffee}</span>
+            </a>
+          </li>
           <li>
             <LanguageSwitcher current={locale} label={t.language.label} changeLabel={t.language.change} />
           </li>
