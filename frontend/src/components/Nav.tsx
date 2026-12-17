@@ -38,7 +38,7 @@ export default async function Nav() {
               href="https://buymeacoffee.com/alter2mano"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[#FFDD00] px-2 py-1 sm:px-3 font-medium text-black transition-opacity hover:opacity-85"
+              className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-alter-500 px-2 py-1 font-medium text-white transition-colors duration-300 hover:bg-alter-600 sm:px-3"
             >
               <span aria-hidden="true">☕</span>
               {/* En móvil no cabe el texto: solo se ve la taza, pero el enlace conserva su nombre. */}
