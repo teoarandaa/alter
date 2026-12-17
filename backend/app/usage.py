@@ -63,9 +63,14 @@ def visitor_hash(ip: str, user_agent: str, month: str) -> str:
 _LOCAL_HOSTS = {"127.0.0.1", "::1", "localhost"}
 
 
+def is_local_request(request: Request) -> bool:
+    return not request.headers.get("x-forwarded-for") and bool(request.client) and request.client.host in _LOCAL_HOSTS
+
+
 def record_search(request: Request) -> None:
     """Apunta una búsqueda y a quién la hace (solo su hash del mes)."""
-    if not request.headers.get("x-forwarded-for") and request.client and request.client.host in _LOCAL_HOSTS:
+    # Con ALTER_STATS_ENABLED=0 (preproducción) no se cuenta: comparte el almacén de Apify con producción.
+    if not settings.stats_enabled or is_local_request(request):
         return
     now = datetime.now(timezone.utc)
     month = _month(now)

@@ -8,14 +8,16 @@ from __future__ import annotations
 import asyncio
 import hmac
 import logging
+import re
 from contextlib import asynccontextmanager
 
 import anthropic
 import httpx
-from fastapi import FastAPI, File, Form, Header, HTTPException, Request, UploadFile
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Query, Request, UploadFile
+from fastapi.responses import Response
 from fastapi.middleware.cors import CORSMiddleware
 
-from . import admin, ai, usage
+from . import admin, ai, insights, stats, usage
 from .config import settings
 from .product_page import UnsafeUrlError, assert_safe_url, fetch_product_page
 from .schemas import SearchByTextRequest, SearchByUrlRequest, SearchResponse
@@ -29,13 +31,14 @@ MAX_IMAGE_BYTES = 5 * 1024 * 1024
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    # Los recuentos de usuarios se guardan cada pocos minutos y al apagar el servidor.
-    task = asyncio.create_task(usage.flush_periodically())
+    # Los recuentos de usuarios y las estadísticas de búsquedas se guardan cada pocos minutos y al apagar.
+    tasks = [asyncio.create_task(usage.flush_periodically()), asyncio.create_task(insights.flush_periodically())]
     try:
         yield
     finally:
-        task.cancel()
-        await usage.flush()
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(usage.flush(), insights.flush())
 
 
 app = FastAPI(
@@ -57,20 +60,59 @@ async def health() -> dict:
     return {"status": "ok", "ai_enabled": settings.ai_enabled, "demo_mode": settings.demo_mode}
 
 
-@app.get("/api/admin/stats", include_in_schema=False)
-async def admin_stats(
-    range: admin.Range = "cycle",  # noqa: A002 - es el nombre del parámetro en la URL
-    refresh: bool = False,
-    authorization: str | None = Header(default=None),
-) -> dict:
-    """Panel privado de gastos. Sin ALTER_ADMIN_TOKEN configurado, no existe."""
+async def require_admin(authorization: str | None = Header(default=None)) -> None:
+    """Paneles privados (/admin y /stats), con la misma contraseña. Sin ALTER_ADMIN_TOKEN configurado, no existen."""
     if not settings.admin_token:
         raise HTTPException(404, "Not Found")
     token = (authorization or "").removeprefix("Bearer ").strip()
     if not hmac.compare_digest(token.encode(), settings.admin_token.encode()):
         await asyncio.sleep(1)  # frena los intentos de adivinar la contraseña
         raise HTTPException(401, "Contraseña incorrecta.")
+
+
+@app.get("/api/admin/stats", include_in_schema=False, dependencies=[Depends(require_admin)])
+async def admin_stats(
+    range: admin.Range = "cycle",  # noqa: A002 - es el nombre del parámetro en la URL
+    refresh: bool = False,
+) -> dict:
+    """Panel privado de gastos."""
     return await admin.get_stats(range, refresh=refresh)
+
+
+MONTH_RE = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
+
+
+def _insights_month(month: str | None) -> str:
+    if month is None:
+        return stats.current_month()
+    if not MONTH_RE.match(month):
+        raise HTTPException(400, "El mes tiene que ir como AAAA-MM.")
+    return month
+
+
+@app.get("/api/admin/insights", include_in_schema=False, dependencies=[Depends(require_admin)])
+async def admin_insights(
+    month: str | None = None,
+    min_searches: int = Query(stats.DEFAULT_MIN, alias="min"),
+    refresh: bool = False,
+) -> dict:
+    """Panel privado de estadísticas: búsquedas del mes y datos de mercado (umbral mínimo de 5 búsquedas)."""
+    return await stats.get_insights(_insights_month(month), min_searches, refresh=refresh)
+
+
+@app.get("/api/admin/insights.csv", include_in_schema=False, dependencies=[Depends(require_admin)])
+async def admin_insights_csv(
+    month: str | None = None,
+    min_searches: int = Query(stats.DEFAULT_MIN, alias="min"),
+) -> Response:
+    """Lo mismo que /api/admin/insights, en CSV para preparar informes."""
+    report = await stats.get_insights(_insights_month(month), min_searches)
+    filename = f"alter-estadisticas-{report['month']}-min{report['min']}.csv"
+    return Response(
+        stats.to_csv(report),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
 
 
 def _log_ai_failure(exc: Exception, what: str) -> None:
@@ -105,7 +147,9 @@ async def search_by_url(body: SearchByUrlRequest, request: Request) -> SearchRes
         _log_ai_failure(exc, url)
         profile, ai_used = ai.heuristic_page_profile(page, url, body.notes), False
     usage.record_search(request)
-    return await run_search(profile, source_image=page.image if page else None, ai_used=ai_used)
+    resp = await run_search(profile, source_image=page.image if page else None, ai_used=ai_used)
+    insights.record(resp, "url", request, ai_used)
+    return resp
 
 
 @app.post("/api/search/text", response_model=SearchResponse)
@@ -120,7 +164,9 @@ async def search_by_text(body: SearchByTextRequest, request: Request) -> SearchR
         _log_ai_failure(exc, "una descripción")
         profile, ai_used = ai.heuristic_profile(description, None, body.new_price_eur), False
     usage.record_search(request)
-    return await run_search(profile, ai_used=ai_used)
+    resp = await run_search(profile, ai_used=ai_used)
+    insights.record(resp, "text", request, ai_used)
+    return resp
 
 
 @app.post("/api/search/image", response_model=SearchResponse)
@@ -149,4 +195,6 @@ async def search_by_image(
             raise HTTPException(503, "Ahora mismo no podemos analizar fotos. Describe el objeto y vuelve a buscar.") from exc
         profile, ai_used = ai.heuristic_profile(description.strip(), None, new_price_eur), False
     usage.record_search(request)
-    return await run_search(profile, ai_used=ai_used)
+    resp = await run_search(profile, ai_used=ai_used)
+    insights.record(resp, "image", request, ai_used)
+    return resp

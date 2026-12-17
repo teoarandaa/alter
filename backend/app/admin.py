@@ -470,7 +470,8 @@ async def build_per_user() -> dict:
         return await _per_user(client, account, now)
 
 
-async def _cached(key: str, refresh: bool, build) -> tuple[dict, bool]:
+async def cached(key: str, refresh: bool, build) -> tuple[dict, bool]:
+    """Resultado de build() cacheado 5 minutos (también lo usa el panel /stats). Devuelve (datos, si venía de caché)."""
     entry = _cache.get(key)
     if entry is not None:
         age = time.monotonic() - entry["at"]
@@ -483,8 +484,8 @@ async def _cached(key: str, refresh: bool, build) -> tuple[dict, bool]:
 
 async def get_stats(range_key: Range = "cycle", refresh: bool = False) -> dict:
     # El coste por usuario va por meses y no depende de la franja elegida: se cachea aparte.
-    (data, cached), (per_user, _) = await asyncio.gather(
-        _cached(range_key, refresh, lambda: build_stats(range_key)),
-        _cached("per_user", refresh, build_per_user),
+    (data, from_cache), (per_user, _) = await asyncio.gather(
+        cached(range_key, refresh, lambda: build_stats(range_key)),
+        cached("per_user", refresh, build_per_user),
     )
-    return {**data, "per_user": per_user, "cached": cached}
+    return {**data, "per_user": per_user, "cached": from_cache}

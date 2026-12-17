@@ -43,6 +43,10 @@ class Settings:
     anthropic_admin_key: str | None = field(default_factory=lambda: os.getenv("ANTHROPIC_ADMIN_KEY") or None)
     # Sal secreta para contar usuarios únicos sin guardar IPs (si falta, se deriva de APIFY_TOKEN).
     usage_salt: str | None = field(default_factory=lambda: os.getenv("ALTER_USAGE_SALT") or None)
+    # Guardar recuentos de uso (alter-usage) y estadísticas de búsquedas (alter-insights) en Apify.
+    # Producción y preproducción comparten APIFY_TOKEN: con ALTER_STATS_ENABLED=0 (preproducción) no se cuenta
+    # nada, para no mezclar las pruebas con los datos reales. Los paneles /admin y /stats leen igualmente.
+    stats_enabled: bool = field(default_factory=lambda: _bool(os.getenv("ALTER_STATS_ENABLED"), default=True))
 
     @property
     def demo_mode(self) -> bool:
