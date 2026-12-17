@@ -1,6 +1,6 @@
 /** Cliente del panel privado de gastos (GET /api/admin/stats del backend). */
 
-const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000").replace(/\/$/, "");
+import { panelGet } from "./panel";
 
 type Status = "ok" | "not_configured" | "error";
 
@@ -90,23 +90,10 @@ export const RANGES: { value: Range; label: string }[] = [
   { value: "all", label: "Histórico" },
 ];
 
-export class AuthError extends Error {}
-
 export async function fetchAdminStats(token: string, range: Range = "cycle", refresh = false): Promise<AdminStats> {
   const params = new URLSearchParams({ range });
   if (refresh) params.set("refresh", "true");
-  let res: Response;
-  try {
-    res = await fetch(`${API_URL}/api/admin/stats?${params}`, {
-      headers: { Authorization: `Bearer ${token}` },
-      cache: "no-store",
-    });
-  } catch {
-    throw new Error("No hay conexión con el backend de Alter.");
-  }
-  if (res.status === 401) throw new AuthError("Contraseña incorrecta.");
-  if (res.status === 404) throw new Error("El panel está desactivado: falta ALTER_ADMIN_TOKEN en el backend.");
-  if (!res.ok) throw new Error(`El backend respondió con error ${res.status}.`);
+  const res = await panelGet("/api/admin/stats", token, params);
   return res.json();
 }
 

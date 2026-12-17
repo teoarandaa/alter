@@ -1,104 +1,29 @@
 "use client";
 
-import { AlertCircle, LogOut, RefreshCw } from "lucide-react";
-import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useState } from "react";
 
+import PanelLogin from "@/components/panel/PanelLogin";
+import { Card, Notice, PanelToolbar, statusText, Tile } from "@/components/panel/ui";
+import { usePanelSession } from "@/components/panel/usePanelSession";
 import Segmented from "@/components/Segmented";
-import { AdminStats, AuthError, fetchAdminStats, formatDay, formatUsd, Range, RANGES } from "@/lib/admin";
+import { AdminStats, fetchAdminStats, formatDay, formatUsd, Range, RANGES } from "@/lib/admin";
 
 import DailyCostChart, { granularityFor } from "./DailyCostChart";
 import MonthlyUserCost from "./MonthlyUserCost";
 
-const TOKEN_KEY = "alter-admin-token";
-
-function readToken(): string | null {
-  try {
-    return sessionStorage.getItem(TOKEN_KEY);
-  } catch {
-    return null;
-  }
-}
-
-function saveToken(token: string | null) {
-  try {
-    if (token) sessionStorage.setItem(TOKEN_KEY, token);
-    else sessionStorage.removeItem(TOKEN_KEY);
-  } catch {
-    /* sin almacenamiento: habrá que volver a escribir la contraseña */
-  }
-}
-
 /** Panel privado: gasto en Claude y Apify, búsquedas y coste por búsqueda. */
 export default function AdminDashboard() {
-  const [token, setToken] = useState<string | null>(null);
-  const [password, setPassword] = useState("");
-  const [stats, setStats] = useState<AdminStats | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const { token, data: stats, error, loading, load, logout } = usePanelSession<AdminStats>((t) => fetchAdminStats(t));
   const [range, setRange] = useState<Range>("cycle");
-
-  async function load(t: string, r: Range = range, refresh = false) {
-    try {
-      const data = await fetchAdminStats(t, r, refresh);
-      saveToken(t);
-      setToken(t);
-      setStats(data);
-      setError(null);
-    } catch (err) {
-      if (err instanceof AuthError) {
-        saveToken(null);
-        setToken(null);
-        setStats(null);
-      }
-      setError((err as Error).message);
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  // Si ya se entró en esta pestaña, se carga directamente (si falla, se vuelve a pedir la contraseña).
-  useEffect(() => {
-    const saved = readToken();
-    if (!saved) return;
-    fetchAdminStats(saved)
-      .then((data) => {
-        setToken(saved);
-        setStats(data);
-      })
-      .catch(() => saveToken(null));
-  }, []);
 
   if (!token || !stats) {
     return (
-      <form
-        className="mx-auto mt-10 max-w-[380px] rounded-[28px] bg-white p-8 shadow-[0_2px_24px_rgba(0,0,0,0.04)]"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (!password.trim()) return;
-          setLoading(true);
-          void load(password.trim());
-        }}
-      >
-        <label className="mt-6 block text-[13px] font-medium text-ink-2" htmlFor="admin-password">
-          Contraseña
-        </label>
-        <input
-          id="admin-password"
-          type="password"
-          autoComplete="current-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className="mt-2 w-full rounded-xl bg-paper px-4 py-3 text-[17px] outline-none ring-alter-500/40 focus:ring-2"
-        />
-        {error && <p className="mt-3 text-[14px] text-red-600">{error}</p>}
-        <button
-          type="submit"
-          disabled={loading}
-          className="mt-6 w-full rounded-full bg-alter-500 px-6 py-3 text-[17px] text-white transition-colors hover:bg-alter-600 disabled:opacity-60"
-        >
-          {loading ? "Cargando…" : "Entrar"}
-        </button>
-      </form>
+      <PanelLogin
+        loading={loading}
+        error={error}
+        onSubmit={(password) => void load((t) => fetchAdminStats(t, range), password)}
+      />
     );
   }
 
@@ -111,7 +36,10 @@ export default function AdminDashboard() {
   return (
     <div className="mx-auto max-w-[1024px]">
       {/* Cabecera */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <Link href="/stats" className="text-[14px] text-alter-500 transition-colors duration-300 hover:text-alter-600">
+        Estadísticas →
+      </Link>
+      <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="headline text-[36px] sm:text-[48px]">Gastos</h1>
           <p className="mt-1 text-[15px] text-ink-2">
@@ -124,37 +52,12 @@ export default function AdminDashboard() {
             {periodEnd.slice(0, 10) !== period.start.slice(0, 10) && <> – {formatDay(periodEnd, crossesYear)}</>}
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="text-[13px] text-ink-3">
-            Actualizado a las{" "}
-            {new Intl.DateTimeFormat("es-ES", { hour: "2-digit", minute: "2-digit" }).format(new Date(stats.generated_at))}
-          </span>
-          <button
-            type="button"
-            onClick={() => {
-              setLoading(true);
-              void load(token, range, true);
-            }}
-            disabled={loading}
-            className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-[14px] text-ink shadow-[0_1px_8px_rgba(0,0,0,0.05)] hover:text-alter-500 disabled:opacity-60"
-          >
-            <RefreshCw className={`size-4 ${loading ? "animate-spin" : ""}`} strokeWidth={1.8} />
-            Actualizar
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              saveToken(null);
-              setToken(null);
-              setStats(null);
-              setPassword("");
-            }}
-            aria-label="Salir"
-            className="rounded-full bg-white p-2 text-ink-2 shadow-[0_1px_8px_rgba(0,0,0,0.05)] hover:text-ink"
-          >
-            <LogOut className="size-4" strokeWidth={1.8} />
-          </button>
-        </div>
+        <PanelToolbar
+          generatedAt={stats.generated_at}
+          loading={loading}
+          onRefresh={() => void load((t) => fetchAdminStats(t, range, true))}
+          onLogout={logout}
+        />
       </div>
       {error && <p className="mt-4 text-[14px] text-red-600">{error}</p>}
 
@@ -165,8 +68,7 @@ export default function AdminDashboard() {
           value={range}
           onChange={(r) => {
             setRange(r);
-            setLoading(true);
-            void load(token, r);
+            void load((t) => fetchAdminStats(t, r));
           }}
           options={RANGES}
         />
@@ -284,49 +186,6 @@ export default function AdminDashboard() {
     </div>
   );
 }
-
-function statusText(status: string): string {
-  return status === "not_configured" ? "Sin configurar" : "Error al consultar";
-}
-
-function Tile({ label, value, note, meter }: { label: string; value: string; note: string; meter?: number }) {
-  return (
-    <div className="flex flex-col rounded-[22px] bg-white p-5 sm:p-6">
-      <p className="text-[13px] font-semibold text-ink-3">{label}</p>
-      <p className="headline mt-3 text-[28px] tabular-nums sm:text-[34px]">{value}</p>
-      {meter !== undefined && (
-        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-paper" role="presentation">
-          <div
-            className={`h-full rounded-full ${meter >= 0.8 ? "bg-red-500" : "bg-alter-500"}`}
-            style={{ width: `${Math.min(100, Math.max(2, meter * 100))}%` }}
-          />
-        </div>
-      )}
-      <p className="mt-2 text-[13px] text-ink-2">{note}</p>
-    </div>
-  );
-}
-
-function Card({ title, children, className = "" }: { title: string; children: React.ReactNode; className?: string }) {
-  return (
-    <section className={`rounded-[22px] bg-white p-5 sm:p-6 ${className}`}>
-      <h2 className="text-[17px] font-semibold text-ink">{title}</h2>
-      <div className="mt-4">{children}</div>
-    </section>
-  );
-}
-
-function Notice({ block }: { block: { status: string; message?: string } }) {
-  return (
-    <p className="flex gap-2 text-[15px] text-ink-2">
-      <AlertCircle className={`mt-0.5 size-4 shrink-0 ${block.status === "error" ? "text-red-500" : "text-ink-3"}`} />
-      <span>
-        <span className="font-medium text-ink">{statusText(block.status)}.</span> {block.message}
-      </span>
-    </p>
-  );
-}
-
 
 function PlatformTable({ rows }: { rows: NonNullable<AdminStats["apify"]["by_platform"]> }) {
   const max = Math.max(...rows.map((r) => r.usd), 0.0001);

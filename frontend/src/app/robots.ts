@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
   if (!INDEXABLE) return { rules: { userAgent: "*", disallow: "/" } };
 
   return {
-    rules: { userAgent: "*", allow: "/", disallow: ["/admin"] },
+    rules: { userAgent: "*", allow: "/", disallow: ["/admin", "/stats"] },
     sitemap: `${SITE_URL}/sitemap.xml`,
     host: SITE_URL,
   };
