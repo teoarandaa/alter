@@ -17,22 +17,28 @@ export default async function Nav() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-black/[0.06] bg-white/75 backdrop-blur-xl backdrop-saturate-150">
-      <nav className="mx-auto flex h-12 max-w-[1024px] items-center justify-between px-4 sm:px-6" aria-label={t.nav.label}>
+      {/* Tres columnas: logo a la izquierda, enlaces centrados en la página y café e idioma a la derecha. */}
+      <nav
+        className="mx-auto grid h-12 max-w-[1024px] grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 sm:px-6"
+        aria-label={t.nav.label}
+      >
         <Link
           href={localizedPath(locale, "/")}
           aria-label={t.nav.home}
-          className="opacity-90 transition-opacity hover:opacity-100"
+          className="justify-self-start opacity-90 transition-opacity hover:opacity-100"
         >
           <LogoMark className="size-8" />
         </Link>
         <ul className="flex items-center gap-4 text-xs text-ink/80 sm:gap-8">
           {links.map((l) => (
             <li key={l.href}>
-              <Link href={localizedPath(locale, l.href)} className="transition-colors hover:text-ink">
+              <Link href={localizedPath(locale, l.href)} className="whitespace-nowrap transition-colors hover:text-ink">
                 {l.label}
               </Link>
             </li>
           ))}
+        </ul>
+        <ul className="flex items-center justify-self-end gap-4 text-xs text-ink/80 sm:gap-8">
           <li>
             <a
               href="https://buymeacoffee.com/alter2mano"
