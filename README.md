@@ -14,7 +14,8 @@ frontend/   Web en Next.js 16 + TypeScript + Tailwind + Motion
 ### Cómo funciona una búsqueda
 
 1. **Entrada**: enlace de la tienda (`POST /api/search/url`), foto + descripción (`POST /api/search/image`) o solo
-   una descripción escrita (`POST /api/search/text`).
+   una descripción escrita (`POST /api/search/text`). En foto y texto se puede indicar además un **precio máximo**
+   (`max_price_eur`): lo más que el usuario quiere gastar.
 2. **Análisis** (`backend/app/ai.py`): Claude lee la página del producto (título, precio, JSON-LD, imagen) o la foto
    y devuelve una ficha estructurada: nombre, marca, modelo, materiales, precio nuevo y 2-4 búsquedas.
 3. **Búsqueda** (`backend/app/platforms.py`): se lanzan los scrapers de Apify que encajan con el producto:
@@ -23,6 +24,8 @@ frontend/   Web en Next.js 16 + TypeScript + Tailwind + Motion
    equipamiento), se buscan también Coches.net y AutoScout24, por marca y modelo porque no admiten texto libre.
    Vinted no se consulta para coches ni motos, porque no vende vehículos; las motos se buscan en Wallapop,
    Milanuncios y eBay. Si la búsqueda más específica da pocos resultados, se prueba la siguiente más general.
+   Con precio máximo, cada web busca solo hasta ese precio (`MAX_PRICE_FIELDS` y `MAX_PRICE_URL_PARAMS`; CeX y
+   Amazon no lo admiten) y después se descartan los anuncios que lo pasan, antes de puntuarlos con Claude.
 4. **Comparación**: Claude puntúa cada anuncio (mismo producto / similar / descartado) y se calcula el ahorro.
 5. **Orden** (`backend/app/search.py`): primero coincidencias exactas; dentro, las plataformas con más
    prioridad; después las más parecidas y las más baratas.
@@ -150,7 +153,8 @@ mes y descargar todo en CSV para preparar informes de mercado. Cada bloque funci
 se añadirán ahí Umami, Search Console y afiliados.
 
 **Privacidad.** El backend (`insights.py`) solo guarda contadores sumados por mes a partir de lo que identifica
-Claude (grupo, categoría, marca y modelo) y de los precios de los anuncios encontrados: nunca la IP, ningún hash
+Claude (grupo, categoría, marca y modelo) y de los precios de los anuncios encontrados (no los de búsquedas con
+precio máximo, que solo traen los baratos): nunca la IP, ningún hash
 del usuario, su texto, sus enlaces, sus fotos ni las URLs de los anuncios. No cuenta las búsquedas en local, en
 modo demo ni las hechas sin IA. El panel solo muestra productos, categorías y marcas buscados al menos 10 veces
 en el mes (se puede bajar a 5, nunca menos). Se guarda en el almacén de Apify `alter-insights`, un registro por
@@ -215,7 +219,7 @@ Además de las visitas, se envían estos eventos (se ven en *Events* dentro de U
 
 | Evento | Cuándo | Datos |
 | --- | --- | --- |
-| `busqueda` | Una búsqueda termina bien | modo (enlace/foto/texto), tienda (solo el dominio), producto, marca, categoría, resultados, iguales, mejor ahorro, si se conocía el precio nuevo, si se usó IA |
+| `busqueda` | Una búsqueda termina bien | modo (enlace/foto/texto), tienda (solo el dominio), producto, marca, categoría, resultados, iguales, mejor ahorro, si se conocía el precio nuevo, si puso precio máximo (sí/no), si se usó IA |
 | `busqueda_error` | Una búsqueda falla | modo |
 | `clic_anuncio` | Se abre un anuncio | plataforma, posición, orden, precio, % de ahorro, igual/similar, patrocinado |
 | `clic_web_externa` | Se abre Cash Converters, Secondbest o Todocolección | plataforma |
