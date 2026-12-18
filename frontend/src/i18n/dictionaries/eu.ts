@@ -203,6 +203,11 @@ const eu: Dictionary = {
     youSave: "Aurrezkia: {amount}",
     exact: "Produktu bera",
     similar: "Antzeko alternatiba",
+    loadMore: "Ikusi gehiago",
+    loadingMore: "Iragarki gehiago bilatzen…",
+    moreLoaded: { one: "{n} iragarki gehiago", other: "{n} iragarki gehiago" },
+    moreError: "Ezin izan dugu iragarki gehiago kargatu. Saiatu berriro.",
+    moreExpired: "Bilaketa hau iraungi egin da. Bilatu berriro iragarki gehiago ikusteko.",
   },
 
   platformsPage: {

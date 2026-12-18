@@ -206,6 +206,11 @@ const oc: Dictionary = {
     youSave: "Estauvies {amount}",
     exact: "Madeish article",
     similar: "Alternativa semblabla",
+    loadMore: "Consultar mès",
+    loadingMore: "Cercant mès anoncis…",
+    moreLoaded: { one: "{n} anonci mès", other: "{n} anoncis mès" },
+    moreError: "Non auem pogut cargar mès anoncis. Torna a ensajar.",
+    moreExpired: "Aguesta cèrca a caducat. Torna a cercar entà véder mès anoncis.",
   },
 
   platformsPage: {

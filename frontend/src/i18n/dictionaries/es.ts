@@ -212,6 +212,11 @@ const es = {
     youSave: "Ahorras {amount}",
     exact: "Mismo producto",
     similar: "Alternativa similar",
+    loadMore: "Ver más",
+    loadingMore: "Buscando más anuncios…",
+    moreLoaded: { one: "{n} anuncio más", other: "{n} anuncios más" },
+    moreError: "No hemos podido cargar más anuncios. Inténtalo de nuevo.",
+    moreExpired: "Esta búsqueda ha caducado. Vuelve a buscar para ver más anuncios.",
   },
 
   platformsPage: {

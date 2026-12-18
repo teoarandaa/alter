@@ -203,6 +203,11 @@ const ca: Dictionary = {
     youSave: "Estalvies {amount}",
     exact: "Mateix producte",
     similar: "Alternativa semblant",
+    loadMore: "Mira'n més",
+    loadingMore: "Cercant més anuncis…",
+    moreLoaded: { one: "{n} anunci més", other: "{n} anuncis més" },
+    moreError: "No hem pogut carregar més anuncis. Torna-ho a provar.",
+    moreExpired: "Aquesta cerca ha caducat. Torna a cercar per veure més anuncis.",
   },
 
   platformsPage: {

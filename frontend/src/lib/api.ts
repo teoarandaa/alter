@@ -50,6 +50,15 @@ export interface SearchResponse {
   best_savings_pct: number | null;
   demo_mode: boolean;
   ai_enabled: boolean;
+  /** Para pedir la siguiente tanda con «Ver más»; null si no quedan más anuncios. */
+  next_cursor: string | null;
+}
+
+/** Siguiente tanda de anuncios de una búsqueda (botón «Ver más»). */
+export interface MoreResponse {
+  listings: Listing[];
+  platforms: PlatformStatus[];
+  next_cursor: string | null;
 }
 
 const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000").replace(/\/$/, "");
@@ -68,7 +77,7 @@ export class SearchError extends Error {
   }
 }
 
-async function handle(res: Response): Promise<SearchResponse> {
+async function handle<T = SearchResponse>(res: Response): Promise<T> {
   if (res.ok) return res.json();
   let detail: string | null = null;
   try {
@@ -136,6 +145,23 @@ export async function searchByImage(
     throw networkError();
   });
   return handle(res);
+}
+
+/**
+ * Siguiente tanda de anuncios. Cada llamada vuelve a consultar las webs (y cuesta dinero), así que solo se
+ * hace cuando el usuario pulsa «Ver más» y no quedan anuncios guardados que enseñar.
+ */
+export async function loadMore(cursor: string, signal?: AbortSignal): Promise<MoreResponse> {
+  const res = await fetch(`${API_URL}/api/search/more`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ cursor }),
+    signal,
+  }).catch((e) => {
+    if (e?.name === "AbortError") throw e;
+    throw networkError();
+  });
+  return handle<MoreResponse>(res);
 }
 
 export const PLATFORM_COLORS: Record<string, string> = {

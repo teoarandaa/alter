@@ -2,15 +2,27 @@
 
 import { motion } from "motion/react";
 import { ChevronRight, Info, PackageSearch } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import { fill, plural } from "@/i18n/format";
 import { track } from "@/lib/analytics";
-import { formatEur, PLATFORM_COLORS, PLATFORM_NAMES, type Listing, type SearchResponse } from "@/lib/api";
+import {
+  formatEur,
+  loadMore,
+  PLATFORM_COLORS,
+  PLATFORM_NAMES,
+  SearchError,
+  type Listing,
+  type PlatformStatus,
+  type SearchResponse,
+} from "@/lib/api";
 import PlatformMark from "./PlatformMark";
 import { APPLE_EASE } from "./Reveal";
 import Segmented from "./Segmented";
+
+/** Anuncios que se enseñan de una vez; «Ver más» enseña otros tantos. */
+const PAGE_SIZE = 30;
 
 type Filter = "all" | "exact" | "similar";
 type Sort = "recommended" | "cheapest" | "savings";
@@ -37,20 +49,40 @@ export default function Results({
   const [manualPrice, setManualPrice] = useState("");
   const { product } = data;
 
+  // «Ver más»: se enseñan PAGE_SIZE anuncios cada vez. Los que sobran de cada tanda se guardan, y solo se
+  // vuelve a consultar las webs (lo que cuesta dinero) cuando no quedan suficientes guardados.
+  const [visible, setVisible] = useState(PAGE_SIZE);
+  const [extra, setExtra] = useState<Listing[]>([]);
+  const [extraStatuses, setExtraStatuses] = useState<PlatformStatus[]>([]);
+  const [cursor, setCursor] = useState(data.next_cursor);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [moreError, setMoreError] = useState<string | null>(null);
+  // Cuántos anuncios se veían antes del último «Ver más», para anunciar a los lectores de pantalla los nuevos.
+  const [shownBefore, setShownBefore] = useState<number | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  useEffect(() => () => abortRef.current?.abort(), []);
+
+  const baseListings = useMemo(() => {
+    const ids = new Set(data.listings.map((l) => l.id));
+    return [...data.listings, ...extra.filter((l) => !ids.has(l.id))];
+  }, [data.listings, extra]);
+
   // Si la tienda no dejó leer el precio, el usuario puede escribirlo y el ahorro se calcula aquí.
   const typedPrice = Number(manualPrice.replace(",", "."));
   const newPrice = product.new_price_eur ?? (typedPrice > 0 ? typedPrice : null);
   const allListings = useMemo(() => {
-    if (product.new_price_eur != null || newPrice == null) return data.listings;
-    return data.listings.map((l) => {
+    if (product.new_price_eur != null || newPrice == null) return baseListings;
+    return baseListings.map((l) => {
       if (l.price_eur == null || l.price_eur > newPrice) return { ...l, savings_eur: null, savings_pct: null };
       const savings = newPrice - l.price_eur;
       return { ...l, savings_eur: Math.round(savings * 100) / 100, savings_pct: Math.round((savings / newPrice) * 1000) / 10 };
     });
-  }, [data.listings, product.new_price_eur, newPrice]);
-  const bestSavings =
-    data.best_savings_pct ??
-    allListings.reduce<number | null>((best, l) => (l.savings_pct != null && l.savings_pct > (best ?? -1) ? l.savings_pct : best), null);
+  }, [baseListings, product.new_price_eur, newPrice]);
+  // Se calcula aquí y no se toma de la respuesta: cambia con el precio escrito a mano y con «Ver más».
+  const bestSavings = allListings.reduce<number | null>(
+    (best, l) => (l.savings_pct != null && l.savings_pct > (best ?? -1) ? l.savings_pct : best),
+    null,
+  );
 
   const listings = useMemo(() => {
     const filtered = allListings.filter((l) => filter === "all" || l.match_type === filter);
@@ -66,7 +98,49 @@ export default function Results({
     null,
   );
   const exactCount = allListings.filter((l) => l.match_type === "exact").length;
-  const platformsWithResults = data.platforms.filter((p) => p.count > 0).length;
+  const allStatuses = [...data.platforms, ...extraStatuses];
+  const platformsWithResults = new Set(allStatuses.filter((p) => p.count > 0).map((p) => p.platform)).size;
+  const unavailable = [...new Set(allStatuses.filter((p) => !p.ok).map((p) => p.name))];
+
+  const shown = listings.slice(0, visible);
+  const canShowMore = listings.length > visible || cursor != null;
+  const added = shownBefore != null && !loadingMore ? shown.length - shownBefore : 0;
+
+  function changeView() {
+    setShownBefore(null);
+  }
+
+  async function showMore() {
+    const target = visible + PAGE_SIZE;
+    setShownBefore(shown.length);
+    setMoreError(null);
+    // Quedan suficientes anuncios guardados: se enseñan sin volver a consultar las webs.
+    if (listings.length >= target || cursor == null) {
+      setVisible(target);
+      track("ver_mas", { mostrados: Math.min(target, listings.length), consulta_webs: false });
+      return;
+    }
+    const controller = new AbortController();
+    abortRef.current = controller;
+    setLoadingMore(true);
+    try {
+      const more = await loadMore(cursor, controller.signal);
+      setExtra((prev) => [...prev, ...more.listings]);
+      setExtraStatuses((prev) => [...prev, ...more.platforms]);
+      setCursor(more.next_cursor);
+      setVisible(target);
+      track("ver_mas", { mostrados: target, consulta_webs: true, nuevos: more.listings.length });
+    } catch (e) {
+      if (e instanceof DOMException && e.name === "AbortError") return;
+      const expired = e instanceof SearchError && e.status === 410;
+      if (expired) setCursor(null);
+      setMoreError(expired ? t.moreExpired : t.moreError);
+      setVisible(Math.max(visible, Math.min(target, listings.length)));
+    } finally {
+      setLoadingMore(false);
+    }
+  }
+
   const details = [...product.materials, ...product.key_features].slice(0, 4);
 
   const stats = [
@@ -153,7 +227,10 @@ export default function Results({
         <Segmented
           label={t.filterLabel}
           value={filter}
-          onChange={setFilter}
+          onChange={(value) => {
+            setFilter(value);
+            changeView();
+          }}
           options={[
             { value: "all", label: t.filterAll },
             { value: "exact", label: fill(t.filterExact, { n: exactCount }) },
@@ -164,7 +241,10 @@ export default function Results({
           {t.sortLabel}
           <select
             value={sort}
-            onChange={(e) => setSort(e.target.value as Sort)}
+            onChange={(e) => {
+              setSort(e.target.value as Sort);
+              changeView();
+            }}
             className="cursor-pointer bg-transparent text-ink outline-none"
           >
             <option value="recommended">{t.sortRecommended}</option>
@@ -177,7 +257,7 @@ export default function Results({
       {/* Anuncios */}
       {listings.length > 0 ? (
         <ul className="mt-8 grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-          {listings.map((l, i) => (
+          {shown.map((l, i) => (
             <ListingCard key={l.id} t={t} listing={l} index={i} sort={sort} logo={logos[l.platform] ?? null} />
           ))}
         </ul>
@@ -190,6 +270,31 @@ export default function Results({
           <p className="text-[17px] text-ink-2">{t.empty}</p>
         </div>
       )}
+
+      {/* Más anuncios */}
+      {canShowMore && (
+        <div className="mt-14 text-center">
+          <button
+            type="button"
+            onClick={showMore}
+            disabled={loadingMore}
+            aria-busy={loadingMore}
+            className="rounded-full bg-alter-500 px-6 py-3 text-[17px] text-white transition-colors duration-300 hover:bg-alter-600 disabled:cursor-wait disabled:bg-alter-400"
+          >
+            {loadingMore ? t.loadingMore : t.loadMore}
+          </button>
+        </div>
+      )}
+      {/* Siempre presente: si apareciera junto con el aviso, los lectores de pantalla no lo leerían. */}
+      <div className="text-center" aria-live="polite">
+        {moreError ? (
+          <p role="alert" className={`text-[15px] text-[#d70015] ${canShowMore ? "pt-3" : "mt-14"}`}>
+            {moreError}
+          </p>
+        ) : (
+          added > 0 && <p className="sr-only">{plural(added, t.moreLoaded)}</p>
+        )}
+      </div>
 
       {/* Plataformas sin API */}
       {data.links.length > 0 && (
@@ -215,8 +320,7 @@ export default function Results({
 
       <p className="mt-10 text-center text-xs text-ink-3">
         {plural(platformsWithResults, t.resultsFrom)}
-        {data.platforms.some((p) => !p.ok) &&
-          fill(t.unavailable, { list: data.platforms.filter((p) => !p.ok).map((p) => p.name).join(", ") })}
+        {unavailable.length > 0 && fill(t.unavailable, { list: unavailable.join(", ") })}
         .
       </p>
     </motion.section>
@@ -243,7 +347,8 @@ function ListingCard({
     <motion.li
       initial={{ opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: Math.min(index * 0.05, 0.6), duration: 0.8, ease: APPLE_EASE }}
+      // El escalonado vuelve a empezar en cada tanda de «Ver más».
+      transition={{ delay: Math.min((index % PAGE_SIZE) * 0.05, 0.6), duration: 0.8, ease: APPLE_EASE }}
     >
       <a
         href={l.url}

@@ -206,6 +206,11 @@ const fala: Dictionary = {
     youSave: "Aforras {amount}",
     exact: "O mesmu produtu",
     similar: "Alternativa paecida",
+    loadMore: "Vel máis",
+    loadingMore: "Buscandu máis anuncius…",
+    moreLoaded: { one: "{n} anunciu máis", other: "{n} anuncius máis" },
+    moreError: "Non puidemus cargal máis anuncius. Volvi a probal.",
+    moreExpired: "Esta busca caducóu. Volvi a buscal pa vel máis anuncius.",
   },
 
   platformsPage: {

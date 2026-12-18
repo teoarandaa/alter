@@ -206,6 +206,11 @@ const ast: Dictionary = {
     youSave: "Aforres {amount}",
     exact: "El mesmu productu",
     similar: "Alternativa paecida",
+    loadMore: "Ver más",
+    loadingMore: "Buscando más anuncios…",
+    moreLoaded: { one: "{n} anunciu más", other: "{n} anuncios más" },
+    moreError: "Nun pudimos cargar más anuncios. Vuelvi tentalo.",
+    moreExpired: "Esta busca caducó. Vuelvi buscar pa ver más anuncios.",
   },
 
   platformsPage: {

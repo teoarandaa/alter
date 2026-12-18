@@ -203,6 +203,11 @@ const gl: Dictionary = {
     youSave: "Aforras {amount}",
     exact: "Mesmo produto",
     similar: "Alternativa similar",
+    loadMore: "Ver máis",
+    loadingMore: "Buscando máis anuncios…",
+    moreLoaded: { one: "{n} anuncio máis", other: "{n} anuncios máis" },
+    moreError: "Non puidemos cargar máis anuncios. Téntao de novo.",
+    moreExpired: "Esta busca caducou. Volve buscar para ver máis anuncios.",
   },
 
   platformsPage: {
