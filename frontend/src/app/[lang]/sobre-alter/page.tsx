@@ -60,7 +60,7 @@ export default async function SobreAlterPage() {
         <li>
           <strong>Compara cada anuncio con el original.</strong> Separa los que son el mismo producto de las alternativas
           parecidas, calcula cuánto te ahorras frente al precio nuevo y descarta los que salen más caros que comprarlo nuevo
-          o tan baratos que no suelen ser de fiar.
+          o que el precio máximo que hayas puesto, y los que son tan baratos que no suelen ser de fiar.
         </li>
       </ol>
 

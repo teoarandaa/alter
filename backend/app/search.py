@@ -19,16 +19,29 @@ MIN_RESULTS_BEFORE_FALLBACK = 3
 
 
 async def _fetch(
-    platform: Platform, profile: ProductProfile, query: str, client: httpx.AsyncClient, offset: int = 0,
+    platform: Platform,
+    profile: ProductProfile,
+    query: str,
+    client: httpx.AsyncClient,
+    offset: int = 0,
     page: int | None = None,
+    max_price: float | None = None,
 ) -> Batch:
     if settings.demo_mode:
-        return demo_batch(platform, profile, query, offset)
-    return await search_apify(platform, query, client, profile, offset=offset, page=page)
+        return demo_batch(platform, profile, query, offset, max_price)
+    return await search_apify(platform, query, client, profile, offset=offset, page=page, max_price=max_price)
 
 
 def _error_text(exc: httpx.HTTPError) -> str:
     return f"HTTP {exc.response.status_code}" if isinstance(exc, httpx.HTTPStatusError) else type(exc).__name__
+
+
+def within_budget(listings: list[Listing], max_price: float | None) -> list[Listing]:
+    """Quita los anuncios que pasan del precio máximo del usuario. Casi todas las webs ya lo filtran al buscar,
+    pero no todas (CeX, Amazon) y algunas redondean. Los anuncios sin precio («a convenir») se quedan."""
+    if not max_price:
+        return listings
+    return [item for item in listings if item.price_eur is None or item.price_eur <= max_price]
 
 
 def _next_state(platform: Platform, query: str, batch: Batch) -> dict | None:
@@ -39,23 +52,23 @@ def _next_state(platform: Platform, query: str, batch: Batch) -> dict | None:
 
 
 async def _search_platform(
-    platform: Platform, profile: ProductProfile, client: httpx.AsyncClient
+    platform: Platform, profile: ProductProfile, client: httpx.AsyncClient, max_price: float | None = None
 ) -> tuple[list[Listing], PlatformStatus, dict | None]:
     """Prueba las búsquedas de la más específica a la más general hasta tener suficientes anuncios.
     Las webs que buscan por marca y modelo (vehículos) hacen una sola búsqueda: las demás serían iguales.
-    «Ver más» sigue por la última búsqueda probada."""
+    Con precio máximo, solo cuentan los anuncios que no lo pasan. «Ver más» sigue por la última búsqueda probada."""
     found: dict[str, Listing] = {}
     error: str | None = None
     state: dict | None = None
     queries = profile.search_queries[:1] if platform.uses_profile else profile.search_queries[:3]
     for query in queries:
         try:
-            batch = await _fetch(platform, profile, query, client)
+            batch = await _fetch(platform, profile, query, client, max_price=max_price)
         except httpx.HTTPError as exc:
             error = _error_text(exc)
             log.warning("%s falló (%s) con '%s'", platform.name, error, query)
             break
-        for item in batch.listings:
+        for item in within_budget(batch.listings, max_price):
             found.setdefault(item.id, item)
         state = _next_state(platform, query, batch)
         if len(found) >= MIN_RESULTS_BEFORE_FALLBACK:
@@ -70,19 +83,26 @@ async def _search_platform(
 
 
 async def _continue_platform(
-    platform: Platform, profile: ProductProfile, state: dict, client: httpx.AsyncClient
+    platform: Platform,
+    profile: ProductProfile,
+    state: dict,
+    client: httpx.AsyncClient,
+    max_price: float | None = None,
 ) -> tuple[list[Listing], PlatformStatus, dict | None]:
     """Siguiente tanda de una web. Si falla, se deja de pedir a esa web en esta búsqueda."""
     try:
-        batch = await _fetch(platform, profile, state["query"], client, offset=state["offset"], page=state["page"])
+        batch = await _fetch(
+            platform, profile, state["query"], client, offset=state["offset"], page=state["page"], max_price=max_price
+        )
     except httpx.HTTPError as exc:
         error = _error_text(exc)
         log.warning("%s falló (%s) al pedir más de '%s'", platform.name, error, state["query"])
         return [], PlatformStatus(platform=platform.key, name=platform.name, ok=False, error=error), None
-    for item in batch.listings:
+    listings = within_budget(batch.listings, max_price)
+    for item in listings:
         item.sponsored = platform.sponsored
-    status = PlatformStatus(platform=platform.key, name=platform.name, ok=True, count=len(batch.listings))
-    return batch.listings, status, _next_state(platform, state["query"], batch)
+    status = PlatformStatus(platform=platform.key, name=platform.name, ok=True, count=len(listings))
+    return listings, status, _next_state(platform, state["query"], batch)
 
 
 # Un anuncio por menos del 10 % del precio nuevo casi nunca es el producto: estafa, accesorio o precio de relleno.
@@ -130,26 +150,47 @@ async def _score(
 
 
 def _next_cursor(
-    profile: ProductProfile, ai_used: bool, round_: int, states: list[dict | None], seen: list[str]
+    profile: ProductProfile,
+    ai_used: bool,
+    round_: int,
+    states: list[dict | None],
+    seen: list[str],
+    max_price: float | None,
 ) -> str | None:
-    """Cursor para «Ver más»; None si no quedan webs con anuncios o se ha llegado al máximo de tandas."""
+    """Cursor para «Ver más»; None si no quedan webs con anuncios o se ha llegado al máximo de tandas.
+    Lleva el precio máximo: las tandas siguientes se piden y se filtran igual que la primera."""
     states = [s for s in states if s]
     if not states or round_ >= settings.max_load_more:
         return None
     return cursor.encode(
-        {"round": round_, "ai": ai_used, "product": profile.model_dump(mode="json"), "platforms": states, "seen": seen}
+        {
+            "round": round_,
+            "ai": ai_used,
+            "product": profile.model_dump(mode="json"),
+            "platforms": states,
+            "seen": seen,
+            "max_price": max_price,
+        }
     )
 
 
-async def run_search(profile: ProductProfile, source_image: str | None = None, ai_used: bool = True) -> SearchResponse:
-    """ai_used=False si el análisis tuvo que hacerse sin Claude: tampoco se usa para puntuar."""
+async def run_search(
+    profile: ProductProfile,
+    source_image: str | None = None,
+    ai_used: bool = True,
+    max_price_eur: float | None = None,
+) -> SearchResponse:
+    """ai_used=False si el análisis tuvo que hacerse sin Claude: tampoco se usa para puntuar.
+    max_price_eur es lo más que el usuario quiere gastar: cada web busca solo hasta ese precio."""
     ai_used = ai_used and settings.ai_enabled
     platforms = load_platforms()
     # Los generales siempre; los especializados (p. ej. electrónica o coches) solo si encajan con el producto.
     apify_platforms = [p for p in platforms.values() if p.searchable and p.applies_to_profile(profile)]
 
     async with httpx.AsyncClient() as client:
-        results = await asyncio.gather(*(_search_platform(p, profile, client) for p in apify_platforms))
+        results = await asyncio.gather(
+            *(_search_platform(p, profile, client, max_price_eur) for p in apify_platforms)
+        )
 
     found = [item for listings, _, _ in results for item in listings]
     statuses = [status for _, status, _ in results]
@@ -164,9 +205,10 @@ async def run_search(profile: ProductProfile, source_image: str | None = None, a
         links=build_links(profile.search_queries[0], profile.category_group),
         platforms=statuses,
         best_savings_pct=max(savings) if savings else None,
+        max_price_eur=max_price_eur,
         demo_mode=settings.demo_mode,
         ai_enabled=ai_used,
-        next_cursor=_next_cursor(profile, ai_used, 0, [state for _, _, state in results], seen),
+        next_cursor=_next_cursor(profile, ai_used, 0, [state for _, _, state in results], seen, max_price_eur),
     )
 
 
@@ -178,6 +220,8 @@ async def load_more(token: str) -> SearchMoreResponse:
         round_ = int(data["round"]) + 1
         ai_used = bool(data["ai"]) and settings.ai_enabled
         seen = [str(key) for key in data["seen"]]
+        # Los cursores de antes del precio máximo no lo llevan.
+        max_price = float(data["max_price"]) if data.get("max_price") is not None else None
         states = [
             {"key": str(s["key"]), "query": str(s["query"]), "offset": int(s["offset"]), "page": s.get("page")}
             for s in data["platforms"]
@@ -194,7 +238,7 @@ async def load_more(token: str) -> SearchMoreResponse:
         if s["key"] in platforms and platforms[s["key"]].searchable and platforms[s["key"]].applies_to_profile(profile)
     ]
     async with httpx.AsyncClient() as client:
-        results = await asyncio.gather(*(_continue_platform(p, profile, s, client) for p, s in jobs))
+        results = await asyncio.gather(*(_continue_platform(p, profile, s, client, max_price) for p, s in jobs))
 
     # Fuera lo que ya salió en tandas anteriores (la web puede haber cambiado el orden entre una y otra).
     known = set(seen)
@@ -213,5 +257,5 @@ async def load_more(token: str) -> SearchMoreResponse:
     return SearchMoreResponse(
         listings=listings,
         platforms=statuses,
-        next_cursor=_next_cursor(profile, ai_used, round_, [state for _, _, state in results], seen),
+        next_cursor=_next_cursor(profile, ai_used, round_, [state for _, _, state in results], seen, max_price),
     )

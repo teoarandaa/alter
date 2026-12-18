@@ -10,6 +10,7 @@ import { track } from "@/lib/analytics";
 import {
   formatEur,
   loadMore,
+  parseEur,
   PLATFORM_COLORS,
   PLATFORM_NAMES,
   SearchError,
@@ -68,8 +69,7 @@ export default function Results({
   }, [data.listings, extra]);
 
   // Si la tienda no dejó leer el precio, el usuario puede escribirlo y el ahorro se calcula aquí.
-  const typedPrice = Number(manualPrice.replace(",", "."));
-  const newPrice = product.new_price_eur ?? (typedPrice > 0 ? typedPrice : null);
+  const newPrice = product.new_price_eur ?? parseEur(manualPrice);
   const allListings = useMemo(() => {
     if (product.new_price_eur != null || newPrice == null) return baseListings;
     return baseListings.map((l) => {
@@ -179,6 +179,9 @@ export default function Results({
           </p>
         )}
         {details.length > 0 && <p className="mt-2 text-[15px] text-ink-3">{details.join(" · ")}</p>}
+        {data.max_price_eur != null && (
+          <p className="mt-2 text-[15px] text-ink-2">{fill(t.maxPrice, { price: formatEur(data.max_price_eur) })}</p>
+        )}
       </header>
 
       {(data.demo_mode || !data.ai_enabled) && (
@@ -267,7 +270,11 @@ export default function Results({
             // eslint-disable-next-line @next/next/no-img-element
             <img src={emptyIllustration} alt="" className="mx-auto mb-8 h-40 w-auto" />
           )}
-          <p className="text-[17px] text-ink-2">{t.empty}</p>
+          <p className="text-[17px] text-ink-2">
+            {data.max_price_eur != null && data.listings.length === 0
+              ? fill(t.emptyMaxPrice, { price: formatEur(data.max_price_eur) })
+              : t.empty}
+          </p>
         </div>
       )}
 

@@ -24,7 +24,7 @@ const MODES = [
     text: (
       <>
         Haz la foto con buena luz y con el objeto entero. Si se ven la marca o el modelo, mejor. Puedes añadir unas
-        palabras para afinar («de piel», «talla M») y el precio nuevo, si lo sabes, para calcular cuánto te ahorras.
+        palabras para afinar («de piel», «talla M») y lo máximo que quieres gastar: solo verás anuncios hasta ese precio.
       </>
     ),
   },
@@ -35,6 +35,7 @@ const MODES = [
       <>
         Escribe qué es y, si lo sabes, la marca, el modelo, la talla o las medidas: «sofá de tres plazas gris», «Nintendo
         Switch OLED», «bicicleta de montaña talla M». Cuanto más concreto, más se parecerán los resultados a lo que buscas.
+        Si tienes un tope, ponlo en «Precio máximo».
       </>
     ),
   },
@@ -69,8 +70,8 @@ export default function SearchTips() {
               al momento.
             </li>
             <li>
-              Descartamos los anuncios que cuestan más que el producto nuevo y los que son tan baratos que no suelen ser de
-              fiar.
+              Descartamos los anuncios que cuestan más que el producto nuevo o que tu precio máximo, y los que son tan
+              baratos que no suelen ser de fiar.
             </li>
             <li>
               Los resultados marcados como <strong>«Patrocinado»</strong> aparecen destacados por un acuerdo con esa

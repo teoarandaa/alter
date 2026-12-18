@@ -44,11 +44,16 @@ class SearchByUrlRequest(BaseModel):
     notes: str | None = Field(default=None, max_length=1000)
 
 
+# Tope del precio máximo que se admite (de sobra para un coche); también evita valores como «inf».
+MAX_PRICE_LIMIT_EUR = 10_000_000
+
+
 class SearchByTextRequest(BaseModel):
     """Búsqueda describiendo el objeto con palabras, sin enlace ni foto."""
 
     description: str = Field(min_length=3, max_length=1000)
-    new_price_eur: float | None = Field(default=None, gt=0)
+    # Lo más que el usuario quiere gastar: se descartan los anuncios más caros.
+    max_price_eur: float | None = Field(default=None, gt=0, le=MAX_PRICE_LIMIT_EUR)
 
 
 class Listing(BaseModel):
@@ -92,6 +97,7 @@ class SearchResponse(BaseModel):
     links: list[PlatformLink]
     platforms: list[PlatformStatus]
     best_savings_pct: float | None = None
+    max_price_eur: float | None = None
     demo_mode: bool = False
     ai_enabled: bool = True
     # Para pedir más anuncios con POST /api/search/more; None si no quedan más.

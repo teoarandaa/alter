@@ -20,7 +20,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from . import admin, ai, cursor, insights, stats, usage
 from .config import settings
 from .product_page import UnsafeUrlError, assert_safe_url, fetch_product_page
-from .schemas import SearchByTextRequest, SearchByUrlRequest, SearchMoreRequest, SearchMoreResponse, SearchResponse
+from .schemas import (
+    MAX_PRICE_LIMIT_EUR,
+    SearchByTextRequest,
+    SearchByUrlRequest,
+    SearchMoreRequest,
+    SearchMoreResponse,
+    SearchResponse,
+)
 from .search import load_more, run_search
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -159,12 +166,12 @@ async def search_by_text(body: SearchByTextRequest, request: Request) -> SearchR
         raise HTTPException(400, "Describe un poco más lo que buscas.")
     ai_used = True
     try:
-        profile = await ai.analyze_text(description, body.new_price_eur)
+        profile = await ai.analyze_text(description)
     except Exception as exc:  # noqa: BLE001 - sin IA se busca con las palabras de la descripción
         _log_ai_failure(exc, "una descripción")
-        profile, ai_used = ai.heuristic_profile(description, None, body.new_price_eur), False
+        profile, ai_used = ai.heuristic_profile(description, None, None), False
     usage.record_search(request)
-    resp = await run_search(profile, ai_used=ai_used)
+    resp = await run_search(profile, ai_used=ai_used, max_price_eur=body.max_price_eur)
     insights.record(resp, "text", request, ai_used)
     return resp
 
@@ -174,7 +181,7 @@ async def search_by_image(
     request: Request,
     image: UploadFile = File(...),
     description: str = Form("", max_length=1000),
-    new_price_eur: float | None = Form(None, gt=0),
+    max_price_eur: float | None = Form(None, gt=0, le=MAX_PRICE_LIMIT_EUR),
 ) -> SearchResponse:
     if image.content_type not in ALLOWED_IMAGE_TYPES:
         raise HTTPException(415, "Formato de imagen no admitido. Usa JPG, PNG, WEBP o GIF.")
@@ -188,14 +195,14 @@ async def search_by_image(
 
     ai_used = True
     try:
-        profile = await ai.analyze_image(data, image.content_type, description.strip(), new_price_eur)
+        profile = await ai.analyze_image(data, image.content_type, description.strip())
     except Exception as exc:  # noqa: BLE001 - sin IA solo podemos usar la descripción
         _log_ai_failure(exc, "una imagen")
         if not description.strip():
             raise HTTPException(503, "Ahora mismo no podemos analizar fotos. Describe el objeto y vuelve a buscar.") from exc
-        profile, ai_used = ai.heuristic_profile(description.strip(), None, new_price_eur), False
+        profile, ai_used = ai.heuristic_profile(description.strip(), None, None), False
     usage.record_search(request)
-    resp = await run_search(profile, ai_used=ai_used)
+    resp = await run_search(profile, ai_used=ai_used, max_price_eur=max_price_eur)
     insights.record(resp, "image", request, ai_used)
     return resp
 

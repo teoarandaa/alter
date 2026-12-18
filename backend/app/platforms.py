@@ -554,6 +554,42 @@ PROFILE_INPUTS: dict[str, Callable[[ProductProfile, int, httpx.AsyncClient], Awa
     "autoscout24": _input_autoscout24,
 }
 
+# Precio máximo del usuario. Cada web lo recibe a su manera: un campo de la entrada del actor o, en las que
+# buscan por URL, un parámetro de la URL. CeX (que lo pide en libras) y Amazon no lo admiten: a esas, como
+# a todas, las filtra después search.py.
+MAX_PRICE_FIELDS = {
+    "wallapop": "max_price",
+    "milanuncios": "maxPrice",
+    "ebay": "maxPrice",
+    "backmarket": "priceTo",
+    "refurbed": "maxPrice",
+    "cochesnet": "maxPrice",
+}
+MAX_PRICE_URL_PARAMS = {
+    "vinted": "price_to={price}&currency=EUR",
+    "autoscout24": "priceto={price}",
+}
+
+
+def with_max_price(platform_key: str, payload: dict, max_price: float | None) -> dict:
+    """La entrada del actor con el precio máximo, en euros enteros y redondeado hacia arriba para no perder
+    anuncios: el corte exacto se hace después."""
+    if not max_price:
+        return payload
+    price = math.ceil(max_price)
+    if field := MAX_PRICE_FIELDS.get(platform_key):
+        return {**payload, field: price}
+    if param := MAX_PRICE_URL_PARAMS.get(platform_key):
+        extra = param.format(price=price)
+
+        def add(url: str) -> str:
+            return f"{url}{'&' if '?' in url else '?'}{extra}"
+
+        urls = [{**u, "url": add(u["url"])} if isinstance(u, dict) else add(u) for u in payload.get("startUrls", [])]
+        return {**payload, "startUrls": urls}
+    return payload
+
+
 # Límite de scrapers ejecutándose a la vez (un semáforo por bucle de eventos).
 _slots: dict[int, asyncio.Semaphore] = {}
 
@@ -620,8 +656,10 @@ async def search_apify(
     profile: ProductProfile | None = None,
     offset: int = 0,
     page: int | None = None,
+    max_price: float | None = None,
 ) -> Batch:
-    """Pide a Apify la tanda de anuncios que empieza en `offset` (o en `page`, si la web pagina sola)."""
+    """Pide a Apify la tanda de anuncios que empieza en `offset` (o en `page`, si la web pagina sola).
+    Con precio máximo, cada tanda se pide con él: así el orden de la web, y con él `offset`, es el mismo en todas."""
     build_input, _ = ADAPTERS[platform.key]
     native = platform.key in NATIVE_PAGING
     skip = 0 if native else offset
@@ -637,6 +675,7 @@ async def search_apify(
         payload = build_input(query, want)
     if native and page:
         payload["page"] = page
+    payload = with_max_price(platform.key, payload, max_price)
     headers = {"Authorization": f"Bearer {settings.apify_token}"}
     next_page: int | None = None
     has_more = False

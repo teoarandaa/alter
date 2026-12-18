@@ -52,12 +52,14 @@ Flujo de una búsqueda (`POST /api/search/url | text | image` en `main.py`):
    debe seguir siendo compatible (hay un test para ello).
 3. `platforms.py` lanza los actores de Apify que encajan con el grupo del producto, con concurrencia limitada por
    `ALTER_APIFY_MAX_CONCURRENCY`, y normaliza cada respuesta a `Listing`. Si la búsqueda específica da pocos
-   resultados, prueba la siguiente.
+   resultados, prueba la siguiente. En foto y texto el usuario puede poner un precio máximo (`max_price_eur`, no se
+   le pasa a Claude): cada actor lo recibe como campo (`MAX_PRICE_FIELDS`) o en su URL (`MAX_PRICE_URL_PARAMS`), y
+   `search.py` descarta después lo que lo pasa (`within_budget`). El precio nuevo solo sale de la tienda o del análisis.
 4. `ai.py` vuelve a llamar a Claude para clasificar cada anuncio (igual / similar / descartado).
 5. `search.py` calcula el ahorro y ordena: coincidencias exactas → prioridad de plataforma → parecido → precio.
 6. Las webs sin scraper se devuelven como enlaces de búsqueda (`build_links`), filtradas por `categories`.
 7. La respuesta trae `next_cursor` para el botón «Ver más» (`POST /api/search/more`, `load_more` en `search.py`):
-   un cursor firmado con HMAC (`cursor.py`) que lleva la ficha, la búsqueda y el punto de cada web y los anuncios
+   un cursor firmado con HMAC (`cursor.py`) que lleva la ficha, el precio máximo, la búsqueda y el punto de cada web y los anuncios
    ya vistos, porque el backend no guarda estado. Solo Refurbed deja empezar en una página (`NATIVE_PAGING`): a las
    demás se les vuelven a pedir los anuncios anteriores y se saltan (`Batch.offset`), así que cada tanda cuesta
    más que la anterior. `ALTER_MAX_LOAD_MORE` limita las tandas por búsqueda. «Ver más» no cuenta como búsqueda
@@ -67,7 +69,7 @@ Flujo de una búsqueda (`POST /api/search/url | text | image` en `main.py`):
 aplica; `general` = siempre), `priority`, `max_results` y `sponsored`. Los patrocinios se gestionan solo cambiando
 esos valores; los anuncios patrocinados deben llevar la etiqueta «Patrocinado» y `rel="sponsored"` (normativa UE).
 Añadir una plataforma (ver el commit «Buscar coches en Coches.net y AutoScout24») suele tocar: `platforms.json`,
-la normalización en `platforms.py`, `demo.py`, tests en `test_core.py`, `frontend/src/lib/platforms.ts`,
+la normalización en `platforms.py` (y cómo recibe el precio máximo), `demo.py`, tests en `test_core.py`, `frontend/src/lib/platforms.ts`,
 `frontend/src/lib/api.ts`, sus textos en todos los diccionarios y el logo en `frontend/public/logos/<clave>.svg`.
 
 Modos degradados que hay que conservar:
@@ -81,7 +83,7 @@ Nunca guardar IPs ni usar cookies para esto.
 
 Panel de estadísticas (`/stats`, hermano de `/admin` y con la misma contraseña): `insights.py` acumula contadores
 anónimos por mes de cada búsqueda hecha con IA (grupo, categoría, marca y modelo de Claude y precios de los
-anuncios) y los vuelca, como `usage.py`, al store de Apify `alter-insights`; `stats.py` arma el informe de
+anuncios, salvo en búsquedas con precio máximo) y los vuelca, como `usage.py`, al store de Apify `alter-insights`; `stats.py` arma el informe de
 `GET /api/admin/insights` (y `.csv`) con un umbral de anonimato (`min`, nunca menos de 5). Nunca guardar ahí texto
 del usuario, enlaces, fotos, URLs de anuncios, IPs ni hashes. `ALTER_STATS_ENABLED=0` (preproducción, que comparte
 `APIFY_TOKEN` con producción) hace que ni `usage` ni `insights` cuenten nada; los paneles siguen leyendo. En el
