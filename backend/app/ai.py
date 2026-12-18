@@ -120,13 +120,13 @@ async def analyze_page(page: PageInfo | None, url: str, notes: str | None) -> Pr
     return profile
 
 
-async def analyze_image(image: bytes, media_type: str, description: str, new_price_eur: float | None) -> ProductProfile:
+async def analyze_image(image: bytes, media_type: str, description: str) -> ProductProfile:
+    """Ficha del producto a partir de una foto. El precio máximo del usuario no se le pasa a Claude: no dice
+    qué es el objeto y solo sirve para filtrar los anuncios (search.py)."""
     if not settings.ai_enabled:
-        return heuristic_profile(description, None, new_price_eur)
+        return heuristic_profile(description, None, None)
 
     text = f"Descripción del usuario: {description or '(sin descripción)'}"
-    if new_price_eur:
-        text += f"\nPrecio nuevo indicado por el usuario: {new_price_eur} EUR"
     content = [
         {
             "type": "image",
@@ -134,16 +134,13 @@ async def analyze_image(image: bytes, media_type: str, description: str, new_pri
         },
         {"type": "text", "text": text},
     ]
-    profile = await _parse(ANALYZE_SYSTEM, content, ProductProfile)
-    if new_price_eur:
-        profile.new_price_eur = new_price_eur
-    return profile
+    return await _parse(ANALYZE_SYSTEM, content, ProductProfile)
 
 
-async def analyze_text(description: str, new_price_eur: float | None) -> ProductProfile:
+async def analyze_text(description: str) -> ProductProfile:
     """Ficha del producto a partir solo de lo que escribe el usuario."""
     if not settings.ai_enabled:
-        return heuristic_profile(description, None, new_price_eur)
+        return heuristic_profile(description, None, None)
 
     text = (
         "El usuario no tiene enlace ni foto: describe con sus palabras lo que quiere encontrar de segunda mano.\n"
@@ -151,12 +148,7 @@ async def analyze_text(description: str, new_price_eur: float | None) -> Product
         "y sus rasgos clave. Un presupuesto («hasta 100 €») no es el precio nuevo.\n\n"
         f"Descripción del usuario: {description}"
     )
-    if new_price_eur:
-        text += f"\nPrecio nuevo indicado por el usuario: {new_price_eur} EUR"
-    profile = await _parse(ANALYZE_SYSTEM, [{"type": "text", "text": text}], ProductProfile)
-    if new_price_eur:
-        profile.new_price_eur = new_price_eur
-    return profile
+    return await _parse(ANALYZE_SYSTEM, [{"type": "text", "text": text}], ProductProfile)
 
 
 # ---------------------------------------------------------------------------

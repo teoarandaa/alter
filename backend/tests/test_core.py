@@ -178,19 +178,24 @@ def test_image_search_endpoint_demo(monkeypatch):
     res = client.post(
         "/api/search/image",
         files={"image": ("silla.png", b"\x89PNG fake", "image/png")},
-        data={"description": "Silla nórdica de madera", "new_price_eur": "120"},
+        data={"description": "Silla nórdica de madera", "max_price_eur": "120"},
     )
     assert res.status_code == 200, res.text
     body = res.json()
     assert body["demo_mode"] and not body["ai_enabled"]
-    assert body["product"]["new_price_eur"] == 120
+    # El precio máximo filtra los anuncios; no es el precio nuevo.
+    assert body["max_price_eur"] == 120
+    assert body["product"]["new_price_eur"] is None
     assert body["listings"], "debería haber anuncios de ejemplo"
-    assert all(0 <= l["savings_pct"] <= 100 for l in body["listings"])
+    assert all(l["price_eur"] is None or l["price_eur"] <= 120 for l in body["listings"])
     assert body["product"]["category_group"] == "hogar"
     assert {l["platform"] for l in body["links"]} == {"etsyvintage", "cashconverters", "secondbest", "todocoleccion"}
 
     bad = client.post("/api/search/image", files={"image": ("x.txt", b"hola", "text/plain")}, data={"description": "x"})
     assert bad.status_code == 415
+    png = {"image": ("silla.png", b"\x89PNG fake", "image/png")}
+    for value in ("inf", "nan", "-5"):
+        assert client.post("/api/search/image", files=png, data={"description": "Silla", "max_price_eur": value}).status_code == 422
 
 
 def test_search_survives_claude_failure(monkeypatch):
@@ -322,13 +327,19 @@ def test_text_search_endpoint(monkeypatch):
         monkeypatch.setattr(module, "settings", no_keys, raising=False)
     client = TestClient(main.app)
 
-    res = client.post("/api/search/text", json={"description": "Bicicleta de montaña Orbea talla M", "new_price_eur": 450})
+    res = client.post("/api/search/text", json={"description": "Bicicleta de montaña Orbea talla M", "max_price_eur": 450})
     assert res.status_code == 200, res.text
     body = res.json()
     assert body["product"]["category_group"] == "deporte"
     assert body["product"]["search_queries"][0].lower().startswith("bicicleta")
-    assert body["product"]["new_price_eur"] == 450
+    assert body["max_price_eur"] == 450
+    assert body["product"]["new_price_eur"] is None
     assert body["listings"]
+    assert all(l["price_eur"] is None or l["price_eur"] <= 450 for l in body["listings"])
+    sin_tope = client.post("/api/search/text", json={"description": "Bicicleta de montaña Orbea talla M"}).json()
+    assert sin_tope["max_price_eur"] is None
+    assert client.post("/api/search/text", json={"description": "Bicicleta", "max_price_eur": 0}).status_code == 422
+    assert client.post("/api/search/text", json={"description": "Bicicleta", "max_price_eur": 1e12}).status_code == 422
 
     assert client.post("/api/search/text", json={"description": "  "}).status_code in (400, 422)
     assert client.post("/api/search/text", json={"description": "x" * 1001}).status_code == 422
@@ -543,3 +554,62 @@ def test_autoscout_city_and_vehicle_filters():
     assert vehicle_filters(golf) == ("gasolina", 2019)
     # Si se mencionan dos combustibles no se filtra por ninguno.
     assert vehicle_filters(_vehicle("Golf GTD o GTI", queries=["golf gtd", "golf gasolina"]))[0] is None
+
+
+def test_max_price_reaches_each_scraper():
+    """El precio máximo va a cada web a su manera (en euros enteros, hacia arriba); CeX y Amazon no lo admiten."""
+    from app.platforms import ADAPTERS, MAX_PRICE_FIELDS, MAX_PRICE_URL_PARAMS, with_max_price
+
+    assert with_max_price("wallapop", {"keyword": "silla"}, None) == {"keyword": "silla"}
+    assert with_max_price("wallapop", {"keyword": "silla"}, 99.5) == {"keyword": "silla", "max_price": 100}
+    assert with_max_price("milanuncios", {}, 120)["maxPrice"] == 120
+    assert with_max_price("ebay", {}, 120)["maxPrice"] == 120
+    assert with_max_price("backmarket", {}, 120)["priceTo"] == 120
+    assert with_max_price("refurbed", {}, 120)["maxPrice"] == 120
+    assert with_max_price("cochesnet", {"make": "Seat"}, 9000.01)["maxPrice"] == 9001
+
+    vinted_input, _ = ADAPTERS["vinted"]
+    vinted = with_max_price("vinted", vinted_input("silla nórdica", 20), 80)
+    assert vinted["startUrls"][0]["url"].endswith("search_text=silla+n%C3%B3rdica&price_to=80&currency=EUR")
+    autoscout = with_max_price("autoscout24", {"startUrls": ["https://www.autoscout24.es/lst/seat/ibiza?atype=C"]}, 9000)
+    assert autoscout["startUrls"] == ["https://www.autoscout24.es/lst/seat/ibiza?atype=C&priceto=9000"]
+
+    for key in ("cex", "amazonrenewed"):
+        build_input, _ = ADAPTERS[key]
+        payload = build_input("iphone 13", 10)
+        assert with_max_price(key, payload, 300) == payload
+    # Toda web con scraper está en una de las tres listas: si se añade una, hay que decidir qué hacer con el precio.
+    assert set(ADAPTERS) == set(MAX_PRICE_FIELDS) | set(MAX_PRICE_URL_PARAMS) | {"cex", "amazonrenewed"}
+
+
+def test_search_respects_max_price(monkeypatch):
+    """Lo que pasa del precio máximo no cuenta y, si quedan pocos anuncios, se prueba la siguiente búsqueda."""
+    import httpx
+
+    from app import config, search
+    from app.search import within_budget
+
+    item = lambda i, price: Listing(id=str(i), platform="wallapop", title="Silla", price_eur=price, url=f"https://x/{i}")
+    assert [l.id for l in within_budget([item(1, 50), item(2, 101), item(3, None), item(4, 100)], 100)] == ["1", "3", "4"]
+    assert len(within_budget([item(1, 50), item(2, 101)], None)) == 2
+
+    calls = []
+
+    async def fake_apify(platform, query, client, profile=None, max_price=None):
+        calls.append((query, max_price))
+        return [item(f"{query}-{n}", price) for n, price in enumerate([50, 200, 300] if query == "silla nordica" else [60, 70])]
+
+    monkeypatch.setattr(search, "search_apify", fake_apify)
+    monkeypatch.setattr(search, "settings", config.Settings(apify_token="x", force_demo=False))
+    platform = load_platforms()["wallapop"]
+    profile = ProductProfile(name="Silla", category="muebles", search_queries=["silla nordica", "silla madera"])
+
+    async def go():
+        async with httpx.AsyncClient() as client:
+            return await search._search_platform(platform, profile, client, 100)
+
+    listings, status = asyncio.run(go())
+    assert calls == [("silla nordica", 100), ("silla madera", 100)]
+    assert sorted(l.price_eur for l in listings) == [50, 60, 70]
+    assert status.count == 3
+

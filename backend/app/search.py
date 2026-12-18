@@ -18,20 +18,29 @@ log = logging.getLogger("alter.search")
 MIN_RESULTS_BEFORE_FALLBACK = 3
 
 
+def within_budget(listings: list[Listing], max_price: float | None) -> list[Listing]:
+    """Quita los anuncios que pasan del precio máximo del usuario. Casi todas las webs ya lo filtran al buscar,
+    pero no todas (CeX, Amazon) y algunas redondean. Los anuncios sin precio («a convenir») se quedan."""
+    if not max_price:
+        return listings
+    return [item for item in listings if item.price_eur is None or item.price_eur <= max_price]
+
+
 async def _search_platform(
-    platform: Platform, profile: ProductProfile, client: httpx.AsyncClient
+    platform: Platform, profile: ProductProfile, client: httpx.AsyncClient, max_price: float | None = None
 ) -> tuple[list[Listing], PlatformStatus]:
     """Prueba las búsquedas de la más específica a la más general hasta tener suficientes anuncios.
-    Las webs que buscan por marca y modelo (vehículos) hacen una sola búsqueda: las demás serían iguales."""
+    Las webs que buscan por marca y modelo (vehículos) hacen una sola búsqueda: las demás serían iguales.
+    Con precio máximo, solo cuentan los anuncios que no lo pasan."""
     found: dict[str, Listing] = {}
     error: str | None = None
     queries = profile.search_queries[:1] if platform.uses_profile else profile.search_queries[:3]
     for query in queries:
         try:
             if settings.demo_mode:
-                results = demo_listings(platform, profile, query)
+                results = demo_listings(platform, profile, query, max_price)
             else:
-                results = await search_apify(platform, query, client, profile)
+                results = await search_apify(platform, query, client, profile, max_price)
         except httpx.HTTPStatusError as exc:
             error = f"HTTP {exc.response.status_code}"
             log.warning("%s falló (%s) con '%s'", platform.name, error, query)
@@ -40,7 +49,7 @@ async def _search_platform(
             error = type(exc).__name__
             log.warning("%s falló (%s) con '%s'", platform.name, error, query)
             break
-        for item in results:
+        for item in within_budget(results, max_price):
             found.setdefault(item.id, item)
         if len(found) >= MIN_RESULTS_BEFORE_FALLBACK:
             break
@@ -88,15 +97,23 @@ def rank(listings: list[Listing], platforms: dict[str, Platform]) -> list[Listin
     return sorted(listings, key=key)
 
 
-async def run_search(profile: ProductProfile, source_image: str | None = None, ai_used: bool = True) -> SearchResponse:
-    """ai_used=False si el análisis tuvo que hacerse sin Claude: tampoco se usa para puntuar."""
+async def run_search(
+    profile: ProductProfile,
+    source_image: str | None = None,
+    ai_used: bool = True,
+    max_price_eur: float | None = None,
+) -> SearchResponse:
+    """ai_used=False si el análisis tuvo que hacerse sin Claude: tampoco se usa para puntuar.
+    max_price_eur es lo más que el usuario quiere gastar: cada web busca solo hasta ese precio."""
     ai_used = ai_used and settings.ai_enabled
     platforms = load_platforms()
     # Los generales siempre; los especializados (p. ej. electrónica o coches) solo si encajan con el producto.
     apify_platforms = [p for p in platforms.values() if p.searchable and p.applies_to_profile(profile)]
 
     async with httpx.AsyncClient() as client:
-        results = await asyncio.gather(*(_search_platform(p, profile, client) for p in apify_platforms))
+        results = await asyncio.gather(
+            *(_search_platform(p, profile, client, max_price_eur) for p in apify_platforms)
+        )
 
     listings = [item for found, _ in results for item in found]
     statuses = [status for _, status in results]
@@ -113,6 +130,7 @@ async def run_search(profile: ProductProfile, source_image: str | None = None, a
         links=build_links(profile.search_queries[0], profile.category_group),
         platforms=statuses,
         best_savings_pct=max(savings) if savings else None,
+        max_price_eur=max_price_eur,
         demo_mode=settings.demo_mode,
         ai_enabled=ai_used,
     )

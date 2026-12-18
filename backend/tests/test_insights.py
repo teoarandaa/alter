@@ -161,6 +161,15 @@ def test_record_similar_prices_when_no_exact(fresh):
     assert prices["n"] == 1 and prices["sum"] == 300 and prices["buckets"]["200-400"] == 1
 
 
+def test_record_skips_prices_with_max_price(fresh):
+    """Con precio máximo solo llegan los anuncios baratos: la búsqueda cuenta, pero sus precios no."""
+    response = _response().model_copy(update={"max_price_eur": 350.0})
+    insights.record(response, "text", _request(), ai_used=True)
+    product = insights._pending[insights._month()]["products"]["electronica|moviles|apple|iphone 13"]
+    assert product["searches"] == 1 and product["with_results"] == 1
+    assert product["prices"]["n"] == 0
+
+
 @pytest.mark.parametrize(
     "case",
     ["demo_setting", "demo_response", "heuristic", "no_ai_response", "local", "disabled"],
@@ -204,7 +213,7 @@ def test_text_search_endpoint_records_insights(fresh, monkeypatch):
     monkeypatch.setattr(usage, "_pending_searches", {})
     monkeypatch.setattr(usage, "_first_seen", {})
 
-    async def fake_analyze(description, new_price):
+    async def fake_analyze(description):
         return _profile()
 
     async def fake_search(profile, ai_used=True, **kw):

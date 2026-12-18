@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import math
 import re
 import unicodedata
 from dataclasses import dataclass
@@ -534,6 +535,42 @@ PROFILE_INPUTS: dict[str, Callable[[ProductProfile, int, httpx.AsyncClient], Awa
     "autoscout24": _input_autoscout24,
 }
 
+# Precio máximo del usuario. Cada web lo recibe a su manera: un campo de la entrada del actor o, en las que
+# buscan por URL, un parámetro de la URL. CeX (que lo pide en libras) y Amazon no lo admiten: a esas, como
+# a todas, las filtra después search.py.
+MAX_PRICE_FIELDS = {
+    "wallapop": "max_price",
+    "milanuncios": "maxPrice",
+    "ebay": "maxPrice",
+    "backmarket": "priceTo",
+    "refurbed": "maxPrice",
+    "cochesnet": "maxPrice",
+}
+MAX_PRICE_URL_PARAMS = {
+    "vinted": "price_to={price}&currency=EUR",
+    "autoscout24": "priceto={price}",
+}
+
+
+def with_max_price(platform_key: str, payload: dict, max_price: float | None) -> dict:
+    """La entrada del actor con el precio máximo, en euros enteros y redondeado hacia arriba para no perder
+    anuncios: el corte exacto se hace después."""
+    if not max_price:
+        return payload
+    price = math.ceil(max_price)
+    if field := MAX_PRICE_FIELDS.get(platform_key):
+        return {**payload, field: price}
+    if param := MAX_PRICE_URL_PARAMS.get(platform_key):
+        extra = param.format(price=price)
+
+        def add(url: str) -> str:
+            return f"{url}{'&' if '?' in url else '?'}{extra}"
+
+        urls = [{**u, "url": add(u["url"])} if isinstance(u, dict) else add(u) for u in payload.get("startUrls", [])]
+        return {**payload, "startUrls": urls}
+    return payload
+
+
 # Límite de scrapers ejecutándose a la vez (un semáforo por bucle de eventos).
 _slots: dict[int, asyncio.Semaphore] = {}
 
@@ -569,7 +606,11 @@ def normalize_items(platform_key: str, items: list[dict], limit: int) -> list[Li
 
 
 async def search_apify(
-    platform: Platform, query: str, client: httpx.AsyncClient, profile: ProductProfile | None = None
+    platform: Platform,
+    query: str,
+    client: httpx.AsyncClient,
+    profile: ProductProfile | None = None,
+    max_price: float | None = None,
 ) -> list[Listing]:
     build_input, _ = ADAPTERS[platform.key]
     if platform.uses_profile:
@@ -581,6 +622,7 @@ async def search_apify(
     else:
         assert build_input is not None
         payload = build_input(query, platform.max_results)
+    payload = with_max_price(platform.key, payload, max_price)
     headers = {"Authorization": f"Bearer {settings.apify_token}"}
     async with _apify_slot():
         if platform.type == "apify_standby":

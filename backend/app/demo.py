@@ -29,10 +29,14 @@ CITIES = ["Madrid", "Barcelona", "Valencia", "Sevilla", "Bilbao", "Zaragoza", "M
 SUFFIXES = ["", " - poco uso", " (como nuevo)", " + accesorios", " con factura", " impecable"]
 
 
-def demo_listings(platform: Platform, profile: ProductProfile, query: str) -> list[Listing]:
+def demo_listings(
+    platform: Platform, profile: ProductProfile, query: str, max_price: float | None = None
+) -> list[Listing]:
+    """Con precio máximo y sin precio nuevo, los precios rondan el máximo y algunos lo pasan, como en las webs
+    que no filtran por precio (CeX, Amazon): así se ve el corte de search.py."""
     seed = int(hashlib.sha256(f"{platform.key}:{query}".encode()).hexdigest()[:8], 16)
     rng = random.Random(seed)
-    base_price = profile.new_price_eur or rng.choice([60, 120, 250, 480])
+    base_price = profile.new_price_eur or (max_price * 1.4 if max_price else rng.choice([60, 120, 250, 480]))
     count = rng.randint(2, min(5, platform.max_results))
     listings = []
     for i in range(count):

@@ -1,7 +1,8 @@
 """Estadísticas anónimas de lo que se busca en Alter y a qué precios aparece (para el panel /stats).
 
 Privacidad: solo se guardan contadores sumados por mes, a partir de lo que identifica Claude (grupo, categoría,
-marca y modelo del producto) y de los precios de los anuncios encontrados. Nunca se guarda la IP, el hash del
+marca y modelo del producto) y de los precios de los anuncios encontrados (salvo si el usuario ha puesto un precio
+máximo: entonces solo aparecen los baratos y no dicen cuánto vale el producto). Nunca se guarda la IP, el hash del
 usuario, el texto que escribe, el enlace que pega, sus fotos ni las URLs de los anuncios. Todo pasa en el
 servidor: ni cookies ni nada en el navegador.
 
@@ -225,7 +226,8 @@ def search_record(response: SearchResponse, mode: Mode, now: datetime | None = N
     per_platform = Counter(item.platform for item in response.listings)
 
     prices = empty_prices()
-    for price in market_prices(response.listings):
+    # Con precio máximo, las webs solo devuelven lo que cuesta menos: esos precios no dicen cuánto vale el producto.
+    for price in market_prices(response.listings) if response.max_price_eur is None else []:
         merge_prices(prices, {"n": 1, "sum": price, "min": price, "max": price, "buckets": {bucket(price): 1}})
     product = {
         "searches": 1,
