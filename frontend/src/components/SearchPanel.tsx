@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import { DEFAULT_LOCALE, type Locale } from "@/i18n/locales";
 import { shopDomain, track } from "@/lib/analytics";
-import { searchByImage, searchByText, searchByUrl, SearchError, type SearchResponse } from "@/lib/api";
+import { parseEur, searchByImage, searchByText, searchByUrl, SearchError, type SearchResponse } from "@/lib/api";
 import { APPLE_EASE } from "./Reveal";
 import Results from "./Results";
 import Segmented from "./Segmented";
@@ -42,6 +42,42 @@ function errorMessage(err: unknown, mode: Mode, locale: Locale, errors: Dictiona
 const field =
   "w-full rounded-xl border border-transparent bg-paper px-4 text-[17px] text-ink outline-none transition duration-300 placeholder:text-ink-3 focus:border-alter-500 focus:bg-white focus:ring-4 focus:ring-alter-500/15";
 
+/** Campo del precio máximo. Detrás de la cifra se lee «€ como máximo», para que se entienda una vez escrita. */
+function MaxPriceInput({
+  t,
+  value,
+  onChange,
+}: {
+  t: Dictionary["search"];
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <div className="relative">
+      <input
+        type="text"
+        inputMode="decimal"
+        aria-label={t.maxPriceLabel}
+        placeholder={t.maxPricePlaceholder}
+        value={value}
+        maxLength={12}
+        onChange={(e) => onChange(e.target.value.replace(/[^\d.,]/g, ""))}
+        className={`${field} h-12`}
+      />
+      {value && (
+        // Copia invisible de la cifra para que el sufijo quede justo detrás (17 px = borde + relleno del campo).
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-[17px] flex items-center whitespace-pre text-[17px]"
+        >
+          <span className="invisible">{value}</span>
+          <span className="ml-1.5 text-ink-3">{t.maxPriceSuffix}</span>
+        </span>
+      )}
+    </div>
+  );
+}
+
 export default function SearchPanel({
   locale,
   t,
@@ -64,7 +100,7 @@ export default function SearchPanel({
   const [preview, setPreview] = useState<string | null>(null);
   const [description, setDescription] = useState("");
   const [textQuery, setTextQuery] = useState(initialText);
-  const [newPrice, setNewPrice] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
   const [loading, setLoading] = useState(false);
   const [step, setStep] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -113,7 +149,8 @@ export default function SearchPanel({
     setStep(0);
     setLoading(true);
     try {
-      const price = Number(newPrice.replace(",", ".")) || undefined;
+      // Lo más que el usuario quiere gastar: el backend descarta los anuncios más caros.
+      const price = parseEur(maxPrice) ?? undefined;
       const data =
         mode === "url"
           ? await searchByUrl(url.trim(), notes.trim(), controller.signal)
@@ -133,6 +170,7 @@ export default function SearchPanel({
         iguales: data.listings.filter((l) => l.match_type === "exact").length,
         mejor_ahorro: data.best_savings_pct != null ? Math.round(data.best_savings_pct) : undefined,
         precio_nuevo_conocido: data.product.new_price_eur != null,
+        con_precio_maximo: data.max_price_eur != null,
         con_ia: data.ai_enabled,
       });
       setResultImage(mode === "image" ? preview : data.source_image);
@@ -268,15 +306,7 @@ export default function SearchPanel({
                 rows={2}
                 className={`${field} resize-none py-3 text-[15px]`}
               />
-              <input
-                type="text"
-                inputMode="decimal"
-                aria-label={t.search.priceLabel}
-                placeholder={t.search.pricePlaceholder}
-                value={newPrice}
-                onChange={(e) => setNewPrice(e.target.value.replace(/[^\d.,]/g, ""))}
-                className={`${field} h-12 text-[15px]`}
-              />
+              <MaxPriceInput t={t.search} value={maxPrice} onChange={setMaxPrice} />
             </motion.div>
           )}
           {mode === "text" && (
@@ -305,15 +335,7 @@ export default function SearchPanel({
                 className={`${field} resize-none py-3.5`}
               />
               <p className="px-1 text-xs text-ink-3">{t.search.textExample}</p>
-              <input
-                type="text"
-                inputMode="decimal"
-                aria-label={t.search.priceLabel}
-                placeholder={t.search.priceOptionalPlaceholder}
-                value={newPrice}
-                onChange={(e) => setNewPrice(e.target.value.replace(/[^\d.,]/g, ""))}
-                className={`${field} h-12 text-[15px]`}
-              />
+              <MaxPriceInput t={t.search} value={maxPrice} onChange={setMaxPrice} />
             </motion.div>
           )}
         </AnimatePresence>

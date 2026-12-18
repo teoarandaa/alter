@@ -148,7 +148,7 @@ export default function StatsDashboard() {
       <p className="mt-6 text-[13px] text-ink-3">
         Solo se muestran productos, categorías y marcas buscados al menos {data.min} veces en el mes. Los precios son
         los de los anuncios del mismo producto (o muy parecidos, si no hay) que encontró Alter; la mediana es
-        aproximada.
+        aproximada. Las búsquedas con precio máximo no aportan precios: solo traen los anuncios más baratos.
         {data.cached && " Datos en caché (5 min)."}
       </p>
     </div>

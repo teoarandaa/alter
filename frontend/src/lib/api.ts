@@ -48,6 +48,8 @@ export interface SearchResponse {
   links: PlatformLink[];
   platforms: PlatformStatus[];
   best_savings_pct: number | null;
+  /** Precio máximo que puso el usuario (búsqueda por foto o por texto): ningún anuncio lo pasa. */
+  max_price_eur: number | null;
   demo_mode: boolean;
   ai_enabled: boolean;
 }
@@ -108,11 +110,11 @@ export async function searchByUrl(url: string, notes?: string, signal?: AbortSig
   return handle(res);
 }
 
-export async function searchByText(description: string, newPrice?: number, signal?: AbortSignal): Promise<SearchResponse> {
+export async function searchByText(description: string, maxPrice?: number, signal?: AbortSignal): Promise<SearchResponse> {
   const res = await fetch(`${API_URL}/api/search/text`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ description, new_price_eur: newPrice && newPrice > 0 ? newPrice : null }),
+    body: JSON.stringify({ description, max_price_eur: maxPrice && maxPrice > 0 ? maxPrice : null }),
     signal,
   }).catch((e) => {
     if (e?.name === "AbortError") throw e;
@@ -124,13 +126,13 @@ export async function searchByText(description: string, newPrice?: number, signa
 export async function searchByImage(
   image: File,
   description: string,
-  newPrice?: number,
+  maxPrice?: number,
   signal?: AbortSignal,
 ): Promise<SearchResponse> {
   const form = new FormData();
   form.append("image", image);
   form.append("description", description);
-  if (newPrice && newPrice > 0) form.append("new_price_eur", String(newPrice));
+  if (maxPrice && maxPrice > 0) form.append("max_price_eur", String(maxPrice));
   const res = await fetch(`${API_URL}/api/search/image`, { method: "POST", body: form, signal }).catch((e) => {
     if (e?.name === "AbortError") throw e;
     throw networkError();
@@ -172,3 +174,20 @@ export const PLATFORM_NAMES: Record<string, string> = {
 
 const eur = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR", maximumFractionDigits: 2 });
 export const formatEur = (value: number | null | undefined) => (value == null ? "—" : eur.format(value));
+
+/**
+ * Lee un precio escrito a mano, con los separadores a la española o a la inglesa: «1.500» y «1,500» son mil
+ * quinientos; «99,90» y «99.90», noventa y nueve con noventa. El último separador es decimal solo si le siguen una
+ * o dos cifras. Devuelve null si no hay un precio válido.
+ */
+export function parseEur(text: string): number | null {
+  const clean = text.replace(/[^\d.,]/g, "");
+  const last = Math.max(clean.lastIndexOf(","), clean.lastIndexOf("."));
+  const decimals = clean.length - last - 1;
+  const normalized =
+    last >= 0 && decimals >= 1 && decimals <= 2
+      ? `${clean.slice(0, last).replace(/[.,]/g, "")}.${clean.slice(last + 1)}`
+      : clean.replace(/[.,]/g, "");
+  const value = Number(normalized);
+  return normalized && Number.isFinite(value) && value > 0 ? value : null;
+}
