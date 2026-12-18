@@ -10,7 +10,6 @@ import { track } from "@/lib/analytics";
 import {
   formatEur,
   loadMore,
-  parseEur,
   PLATFORM_COLORS,
   PLATFORM_NAMES,
   SearchError,
@@ -26,7 +25,7 @@ import Segmented from "./Segmented";
 const PAGE_SIZE = 30;
 
 type Filter = "all" | "exact" | "similar";
-type Sort = "recommended" | "cheapest" | "savings";
+type Sort = "recommended" | "cheapest" | "expensive";
 
 type ResultsText = Dictionary["results"];
 
@@ -47,7 +46,6 @@ export default function Results({
 }) {
   const [filter, setFilter] = useState<Filter>("all");
   const [sort, setSort] = useState<Sort>("recommended");
-  const [manualPrice, setManualPrice] = useState("");
   const { product } = data;
 
   // «Ver más»: se enseñan PAGE_SIZE anuncios cada vez. Los que sobran de cada tanda se guardan, y solo se
@@ -63,22 +61,12 @@ export default function Results({
   const abortRef = useRef<AbortController | null>(null);
   useEffect(() => () => abortRef.current?.abort(), []);
 
-  const baseListings = useMemo(() => {
+  const allListings = useMemo(() => {
     const ids = new Set(data.listings.map((l) => l.id));
     return [...data.listings, ...extra.filter((l) => !ids.has(l.id))];
   }, [data.listings, extra]);
 
-  // Si la tienda no dejó leer el precio, el usuario puede escribirlo y el ahorro se calcula aquí.
-  const newPrice = product.new_price_eur ?? parseEur(manualPrice);
-  const allListings = useMemo(() => {
-    if (product.new_price_eur != null || newPrice == null) return baseListings;
-    return baseListings.map((l) => {
-      if (l.price_eur == null || l.price_eur > newPrice) return { ...l, savings_eur: null, savings_pct: null };
-      const savings = newPrice - l.price_eur;
-      return { ...l, savings_eur: Math.round(savings * 100) / 100, savings_pct: Math.round((savings / newPrice) * 1000) / 10 };
-    });
-  }, [baseListings, product.new_price_eur, newPrice]);
-  // Se calcula aquí y no se toma de la respuesta: cambia con el precio escrito a mano y con «Ver más».
+  // Se calcula aquí y no se toma de la respuesta: cambia con «Ver más».
   const bestSavings = allListings.reduce<number | null>(
     (best, l) => (l.savings_pct != null && l.savings_pct > (best ?? -1) ? l.savings_pct : best),
     null,
@@ -87,10 +75,10 @@ export default function Results({
   const listings = useMemo(() => {
     const filtered = allListings.filter((l) => filter === "all" || l.match_type === filter);
     if (sort === "recommended") return filtered;
+    // Los anuncios sin precio («a convenir») van siempre al final.
     const price = (l: Listing) => l.price_eur ?? Number.POSITIVE_INFINITY;
-    return [...filtered].sort((a, b) =>
-      sort === "cheapest" ? price(a) - price(b) : (b.savings_pct ?? -1) - (a.savings_pct ?? -1),
-    );
+    const priceDesc = (l: Listing) => l.price_eur ?? Number.NEGATIVE_INFINITY;
+    return [...filtered].sort((a, b) => (sort === "cheapest" ? price(a) - price(b) : priceDesc(b) - priceDesc(a)));
   }, [allListings, filter, sort]);
 
   const cheapest = allListings.reduce<number | null>(
@@ -142,6 +130,7 @@ export default function Results({
   }
 
   const details = [...product.materials, ...product.key_features].slice(0, 4);
+  const estimated = product.new_price_eur == null ? data.estimated_new_price : null;
 
   const stats = [
     bestSavings != null
@@ -167,13 +156,29 @@ export default function Results({
         ) : null}
         <p className="text-[15px] font-semibold capitalize text-alter-500">{product.category}</p>
         <h2 className="headline mt-2 text-[34px] sm:text-[48px]">{product.name}</h2>
-        {(product.brand || product.model || product.new_price_eur != null) && (
+        {(product.brand || product.model || product.new_price_eur != null || estimated) && (
           <p className="mt-3 text-[19px] text-ink-2">
             {[product.brand, product.model].filter(Boolean).join(" · ")}
             {product.new_price_eur != null && (
               <>
                 {(product.brand || product.model) && " · "}
                 {fill(t.newPrice, { price: formatEur(product.new_price_eur) })}
+              </>
+            )}
+            {estimated && (
+              <>
+                {(product.brand || product.model) && " · "}
+                {/* Precio buscado en internet: aproximado y con la tienda de donde sale. */}
+                {`≈ ${fill(t.newPrice, { price: formatEur(estimated.price_eur) })} · `}
+                <a
+                  href={estimated.source_url}
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  onClick={() => track("clic_fuente_precio")}
+                  className="text-alter-500 hover:underline"
+                >
+                  {estimated.source_name}
+                </a>
               </>
             )}
           </p>
@@ -205,26 +210,6 @@ export default function Results({
         ))}
       </dl>
 
-      {product.new_price_eur == null && (
-        <div className="mx-auto mt-8 flex max-w-[420px] items-center justify-center gap-3">
-          <label htmlFor="manual-price" className="shrink-0 text-[15px] text-ink-2">
-            {t.manualPrice}
-          </label>
-          <span className="flex h-10 items-center rounded-full bg-white px-4 shadow-[0_1px_8px_rgba(0,0,0,0.06)] focus-within:ring-4 focus-within:ring-alter-500/15">
-            <input
-              id="manual-price"
-              type="text"
-              inputMode="decimal"
-              placeholder="0"
-              value={manualPrice}
-              onChange={(e) => setManualPrice(e.target.value.replace(/[^\d.,]/g, ""))}
-              className="w-20 bg-transparent text-right text-[15px] text-ink outline-none placeholder:text-ink-3"
-            />
-            <span className="ml-1 text-[15px] text-ink-3">€</span>
-          </span>
-        </div>
-      )}
-
       {/* Controles */}
       <div className="mt-16 flex flex-col items-center gap-4 sm:flex-row sm:justify-between">
         <Segmented
@@ -252,8 +237,7 @@ export default function Results({
           >
             <option value="recommended">{t.sortRecommended}</option>
             <option value="cheapest">{t.sortCheapest}</option>
-            <option value="savings">{t.sortSavings}</option>
-          </select>
+            <option value="expensive">{t.sortExpensive}</option>          </select>
         </label>
       </div>
 

@@ -54,8 +54,13 @@ Flujo de una búsqueda (`POST /api/search/url | text | image` en `main.py`):
    `ALTER_APIFY_MAX_CONCURRENCY`, y normaliza cada respuesta a `Listing`. Si la búsqueda específica da pocos
    resultados, prueba la siguiente. En foto y texto el usuario puede poner un precio máximo (`max_price_eur`, no se
    le pasa a Claude): cada actor lo recibe como campo (`MAX_PRICE_FIELDS`) o en su URL (`MAX_PRICE_URL_PARAMS`), y
-   `search.py` descarta después lo que lo pasa (`within_budget`). El precio nuevo solo sale de la tienda o del análisis.
+   `search.py` descarta después lo que lo pasa (`within_budget`). El precio máximo nunca se usa como precio nuevo.
 4. `ai.py` vuelve a llamar a Claude para clasificar cada anuncio (igual / similar / descartado).
+   Si el perfil no trae precio nuevo (y no es un vehículo), `ai.find_new_price` lo busca con Claude a la vez que el
+   paso 3 (`ALTER_PRICE_SEARCH`, `CLAUDE_PRICE_MODEL`): en la búsqueda por enlace abre antes la página de la tienda
+   (`web_fetch`) y si no busca en otras (`web_search`); con foto o texto, solo si hay marca y modelo. Sale en
+   `SearchResponse.estimated_new_price`, viaja en el cursor de «Ver más» y solo da el ahorro
+   (`apply_estimated_savings`): nunca descarta anuncios, porque puede estar mal.
 5. `search.py` calcula el ahorro y ordena: coincidencias exactas → prioridad de plataforma → parecido → precio.
 6. Las webs sin scraper se devuelven como enlaces de búsqueda (`build_links`), filtradas por `categories`.
 7. La respuesta trae `next_cursor` para el botón «Ver más» (`POST /api/search/more`, `load_more` en `search.py`):

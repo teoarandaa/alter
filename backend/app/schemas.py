@@ -90,9 +90,20 @@ class PlatformStatus(BaseModel):
     error: str | None = None
 
 
+class EstimatedPrice(BaseModel):
+    """Precio nuevo encontrado buscando el producto en internet, cuando la tienda o el análisis no lo dan.
+    Solo sirve para calcular el ahorro: no se usa para descartar anuncios."""
+
+    price_eur: float
+    source_url: str
+    source_name: str
+
+
 class SearchResponse(BaseModel):
     product: ProductProfile
     source_image: str | None = None
+    # Precio nuevo aproximado (búsqueda web) si product.new_price_eur es None.
+    estimated_new_price: EstimatedPrice | None = None
     listings: list[Listing]
     links: list[PlatformLink]
     platforms: list[PlatformStatus]

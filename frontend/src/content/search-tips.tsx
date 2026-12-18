@@ -66,8 +66,8 @@ export default function SearchTips() {
               alternativas parecidas que también te pueden servir.
             </li>
             <li>
-              El <strong>ahorro</strong> se calcula frente al precio nuevo. Si no lo sabemos, puedes escribirlo y se calcula
-              al momento.
+              El <strong>ahorro</strong> se calcula frente al precio nuevo. Si no lo sabemos, lo buscamos en tiendas
+              online y lo verás con «≈» y el nombre de la tienda. Si no lo encontramos, el ahorro sale como «—».
             </li>
             <li>
               Descartamos los anuncios que cuestan más que el producto nuevo o que tu precio máximo, y los que son tan

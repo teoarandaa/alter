@@ -41,9 +41,19 @@ export interface PlatformStatus {
   error: string | null;
 }
 
+/** Precio nuevo encontrado buscando el producto en internet (solo da el ahorro; no descarta anuncios). */
+export interface EstimatedPrice {
+  price_eur: number;
+  source_url: string;
+  /** Dominio de la tienda, p. ej. «mediamarkt.es». */
+  source_name: string;
+}
+
 export interface SearchResponse {
   product: ProductProfile;
   source_image: string | null;
+  /** Solo si product.new_price_eur es null y se ha encontrado el precio en internet. */
+  estimated_new_price: EstimatedPrice | null;
   listings: Listing[];
   links: PlatformLink[];
   platforms: PlatformStatus[];

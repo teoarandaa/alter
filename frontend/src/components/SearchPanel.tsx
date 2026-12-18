@@ -170,6 +170,7 @@ export default function SearchPanel({
         iguales: data.listings.filter((l) => l.match_type === "exact").length,
         mejor_ahorro: data.best_savings_pct != null ? Math.round(data.best_savings_pct) : undefined,
         precio_nuevo_conocido: data.product.new_price_eur != null,
+        precio_nuevo_estimado: data.estimated_new_price != null,
         con_precio_maximo: data.max_price_eur != null,
         con_ia: data.ai_enabled,
       });

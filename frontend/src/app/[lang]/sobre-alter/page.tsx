@@ -49,7 +49,9 @@ export default async function SobreAlterPage() {
       <ol>
         <li>
           <strong>Entiende el producto.</strong> Una inteligencia artificial (Claude, de Anthropic) lee el enlace, la foto o
-          la descripción y saca qué es, la marca, el modelo, sus características y, si aparece, el precio nuevo.
+          la descripción y saca qué es, la marca, el modelo, sus características y, si aparece, el precio nuevo. Si no
+          aparece, vuelve a mirar en la página de la tienda y, si hace falta, busca en otras tiendas online cuánto cuesta
+          nuevo (con una foto o una descripción, solo si sabe la marca y el modelo).
         </li>
         <li>
           <strong>Lo busca en las webs de segunda mano.</strong> Consulta a la vez los anuncios de webs como Wallapop,
@@ -60,7 +62,8 @@ export default async function SobreAlterPage() {
         <li>
           <strong>Compara cada anuncio con el original.</strong> Separa los que son el mismo producto de las alternativas
           parecidas, calcula cuánto te ahorras frente al precio nuevo y descarta los que salen más caros que comprarlo nuevo
-          o que el precio máximo que hayas puesto, y los que son tan baratos que no suelen ser de fiar.
+          o que el precio máximo que hayas puesto, y los que son tan baratos que no suelen ser de fiar. Si el precio nuevo
+          lo ha buscado en internet, solo lo usa para calcular el ahorro: no descarta ningún anuncio por él.
         </li>
       </ol>
 

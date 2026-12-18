@@ -17,7 +17,11 @@ frontend/   Web en Next.js 16 + TypeScript + Tailwind + Motion
    una descripción escrita (`POST /api/search/text`). En foto y texto se puede indicar además un **precio máximo**
    (`max_price_eur`): lo más que el usuario quiere gastar.
 2. **Análisis** (`backend/app/ai.py`): Claude lee la página del producto (título, precio, JSON-LD, imagen) o la foto
-   y devuelve una ficha estructurada: nombre, marca, modelo, materiales, precio nuevo y 2-4 búsquedas.
+   y devuelve una ficha estructurada: nombre, marca, modelo, materiales, precio nuevo y 2-4 búsquedas. Si no hay
+   precio nuevo, Claude lo busca en internet (`find_new_price`, a la vez que el paso 3): en la búsqueda por enlace
+   abre antes la página de la tienda con su lector web (`web_fetch`), que entra en muchas tiendas que bloquean
+   nuestra descarga, y si no, busca en otras tiendas (`web_search`); con foto o texto, solo si hay marca y modelo. Ese precio aproximado sale en la ficha con «≈» y la tienda, y solo sirve para calcular el ahorro: no
+   descarta anuncios. Se desactiva con `ALTER_PRICE_SEARCH=0`.
 3. **Búsqueda** (`backend/app/platforms.py`): se lanzan los scrapers de Apify que encajan con el producto:
    Wallapop, Milanuncios, Vinted y eBay siempre, y además Back Market, Refurbed, Amazon Reacondicionados y CeX si
    es electrónica (CeX también para videojuegos y películas). Si el producto es un coche (no recambios, motos ni
@@ -223,7 +227,8 @@ Además de las visitas, se envían estos eventos (se ven en *Events* dentro de U
 
 | Evento | Cuándo | Datos |
 | --- | --- | --- |
-| `busqueda` | Una búsqueda termina bien | modo (enlace/foto/texto), tienda (solo el dominio), producto, marca, categoría, resultados, iguales, mejor ahorro, si se conocía el precio nuevo, si puso precio máximo (sí/no), si se usó IA |
+| `busqueda` | Una búsqueda termina bien | modo (enlace/foto/texto), tienda (solo el dominio), producto, marca, categoría, resultados, iguales, mejor ahorro, si se conocía el precio nuevo, si se encontró en internet, si puso precio máximo (sí/no), si se usó IA |
+| `clic_fuente_precio` | Se abre la tienda de donde sale el precio nuevo aproximado | — |
 | `busqueda_error` | Una búsqueda falla | modo |
 | `clic_anuncio` | Se abre un anuncio | plataforma, posición, orden, precio, % de ahorro, igual/similar, patrocinado |
 | `clic_web_externa` | Se abre Cash Converters, Secondbest o Todocolección | plataforma |

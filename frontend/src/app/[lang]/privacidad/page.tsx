@@ -148,7 +148,7 @@ export default function PrivacidadPage() {
         <tbody>
           <tr>
             <td>Anthropic, PBC (EE. UU.)</td>
-            <td>Inteligencia artificial que analiza la foto, el texto o la página del producto. No usa estos datos para entrenar sus modelos.</td>
+            <td>Inteligencia artificial que analiza la foto, el texto o la página del producto y, si hace falta, busca en internet su precio nuevo (solo con los datos del producto y, si buscas por enlace, el enlace de la tienda). No usa estos datos para entrenar sus modelos.</td>
           </tr>
           <tr>
             <td>Apify Technologies s.r.o. (República Checa)</td>

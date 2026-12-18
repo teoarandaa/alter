@@ -727,3 +727,182 @@ def test_search_respects_max_price(monkeypatch):
     # «Ver más» seguirá por la última búsqueda probada, donde se quedó (el precio máximo va en el cursor).
     assert state == {"key": "wallapop", "query": "silla madera", "offset": 2, "page": None}
 
+
+
+# ---------------------------------------------------------------------------
+# Precio nuevo buscado en internet
+# ---------------------------------------------------------------------------
+
+
+def test_parse_price_answer():
+    seen = {"amazon.es", "pccomponentes.com"}
+    texto = "He mirado varias tiendas.\nPRECIO: 1.299,00 € | https://www.amazon.es/dp/B0TEST?th=1"
+    price = ai.parse_price_answer(texto, seen)
+    assert price is not None
+    assert price.price_eur == 1299.0
+    assert price.source_url == "https://www.amazon.es/dp/B0TEST?th=1"
+    assert price.source_name == "amazon.es"
+    # Vale la última línea, y el punto final no es parte de la URL.
+    assert ai.parse_price_answer("PRECIO: 10 | https://amazon.es/a\nPRECIO: 349.99 | https://pccomponentes.com/x.", seen).price_eur == 349.99
+    assert ai.parse_price_answer("PRECIO: ninguno", seen) is None
+    assert ai.parse_price_answer("No lo he encontrado.", seen) is None
+    # Una fuente que no salió en la búsqueda (inventada) no vale.
+    assert ai.parse_price_answer("PRECIO: 299 | https://tienda-inventada.es/p", seen) is None
+    assert ai.parse_price_answer("PRECIO: 0 | https://amazon.es/p", seen) is None
+
+
+def test_wants_price_search(monkeypatch):
+    from app import config
+
+    monkeypatch.setattr(ai, "settings", config.Settings(anthropic_api_key="sk-ant-test"))
+    phone = ProductProfile(name="iPhone 13", brand="Apple", model="iPhone 13", category="móviles", search_queries=["iphone 13"])
+    assert ai.wants_price_search(phone)
+    assert not ai.wants_price_search(phone.model_copy(update={"new_price_eur": 699.0}))
+    assert not ai.wants_price_search(phone.model_copy(update={"model": None}))
+    # Con enlace de tienda el producto ya es concreto: se busca aunque falten la marca o el modelo.
+    assert ai.wants_price_search(phone.model_copy(update={"brand": None, "model": None}), "https://tienda.es/p/1")
+    assert not ai.wants_price_search(phone.model_copy(update={"category_group": "motor"}), "https://tienda.es/p/1")
+    assert not ai.wants_price_search(phone.model_copy(update={"category_group": "motor"}))
+    monkeypatch.setattr(ai, "settings", config.Settings(anthropic_api_key="sk-ant-test", price_search_enabled=False))
+    assert not ai.wants_price_search(phone)
+    monkeypatch.setattr(ai, "settings", config.Settings(anthropic_api_key=None))
+    assert not ai.wants_price_search(phone)
+
+
+def test_estimated_price_does_not_discard():
+    from app.search import apply_estimated_savings
+
+    item = lambda i, price: Listing(id=str(i), platform="wallapop", title="Móvil", price_eur=price, url=f"https://x/{i}")
+    listings = apply_estimated_savings([item(1, 300), item(2, 500), item(3, 20), item(4, None)], 400)
+    assert [l.id for l in listings] == ["1", "2", "3", "4"], "un precio estimado no descarta anuncios"
+    assert listings[0].savings_eur == 100 and listings[0].savings_pct == 25
+    assert all(l.savings_pct is None for l in listings[1:])
+    assert apply_estimated_savings([item(1, 300)], None)[0].savings_pct is None
+
+
+class _Block:
+    def __init__(self, type, text="", citations=None, data=None):
+        self.type, self.text, self.citations, self._data = type, text, citations, data or {}
+
+    def model_dump(self, mode="python"):
+        return {"type": self.type, **self._data}
+
+
+class _Response:
+    def __init__(self, content, stop_reason, container=None):
+        self.content, self.stop_reason = content, stop_reason
+        self.container = type("C", (), {"id": container})() if container else None
+
+
+def test_find_new_price_resumes_paused_turn(monkeypatch):
+    """La búsqueda web puede pausarse (pause_turn): se retoma con el mismo contenedor y se lee el precio."""
+    from app import config
+
+    monkeypatch.setattr(ai, "settings", config.Settings(anthropic_api_key="sk-ant-test", claude_model="claude-haiku-5-5"))
+    responses = [
+        _Response(
+            [_Block("web_search_tool_result", data={"content": [{"url": "https://www.mediamarkt.es/es/product/x.html"}]})],
+            "pause_turn",
+            container="cont_1",
+        ),
+        _Response([_Block("text", "Lo venden en MediaMarkt.\nPRECIO: 329,00 € | https://www.mediamarkt.es/es/product/x.html")], "end_turn"),
+    ]
+    calls = []
+
+    class FakeMessages:
+        async def create(self, **kwargs):
+            calls.append(kwargs)
+            return responses[len(calls) - 1]
+
+    fake = type("Client", (), {"beta": type("Beta", (), {"messages": FakeMessages()})()})()
+    monkeypatch.setattr(ai, "_get_client", lambda: fake)
+    profile = ProductProfile(
+        name="Nintendo Switch OLED", brand="Nintendo", model="Switch OLED", category="consolas", search_queries=["switch oled"]
+    )
+    price = asyncio.run(ai.find_new_price(profile))
+    assert price is not None and price.price_eur == 329.0 and price.source_name == "mediamarkt.es"
+    assert len(calls) == 2
+    assert calls[0]["tools"][0]["type"] == "web_search_20260318"
+    assert "container" not in calls[0] and calls[1]["container"] == "cont_1"
+    assert calls[1]["messages"][-1]["role"] == "assistant"
+
+    async def boom(**kwargs):
+        raise RuntimeError("sin crédito")
+
+    FakeMessages.create = lambda self, **kwargs: boom()
+    assert asyncio.run(ai.find_new_price(profile)) is None, "si falla, no hay precio (sin error)"
+
+
+def test_search_uses_estimated_price(monkeypatch):
+    """Con precio encontrado en internet: sale en la respuesta, da el ahorro y «Ver más» lo sigue usando."""
+    from fastapi.testclient import TestClient
+
+    from app import config, cursor, main, search
+    from app.schemas import EstimatedPrice
+
+    keys = config.Settings(anthropic_api_key="sk-ant-test", apify_token=None)
+    for module in (config, ai, search, main, cursor):
+        monkeypatch.setattr(module, "settings", keys, raising=False)
+
+    async def fake_analyze(description):
+        return ProductProfile(
+            name="Nintendo Switch OLED", brand="Nintendo", model="Switch OLED", category="consolas",
+            category_group="electronica", search_queries=["nintendo switch oled", "nintendo switch"],
+        )
+
+    async def fake_price(profile, source_url=None):
+        return EstimatedPrice(price_eur=estimated, source_url="https://www.amazon.es/dp/X", source_name="amazon.es")
+
+    async def boom(*args, **kwargs):
+        raise RuntimeError("sin crédito")
+
+    monkeypatch.setattr(ai, "analyze_text", fake_analyze)
+    monkeypatch.setattr(ai, "find_new_price", fake_price)
+    monkeypatch.setattr(ai, "_score_with_claude", boom)
+    client = TestClient(main.app)
+
+    def has_savings_if_in_range(listing):
+        price = listing["price_eur"]
+        in_range = price is not None and estimated * 0.1 <= price <= estimated
+        return (listing["savings_pct"] is not None) == in_range
+
+    # Los anuncios de la demo van de unos 20 € a unos 400 €: unos entran en el rango y otros no.
+    estimated = 500.0
+    body = client.post("/api/search/text", json={"description": "Nintendo Switch OLED"}).json()
+    assert body["product"]["new_price_eur"] is None
+    assert body["estimated_new_price"]["source_name"] == "amazon.es"
+    assert body["listings"] and all(has_savings_if_in_range(l) for l in body["listings"])
+    assert any(l["savings_pct"] is not None for l in body["listings"])
+    assert body["best_savings_pct"] == max(l["savings_pct"] for l in body["listings"] if l["savings_pct"] is not None)
+    assert body["next_cursor"]
+    more = client.post("/api/search/more", json={"cursor": body["next_cursor"]}).json()
+    assert all(has_savings_if_in_range(l) for l in more["listings"])
+
+
+def test_find_new_price_opens_store_page_first(monkeypatch):
+    """En la búsqueda por enlace, Claude puede abrir la página de la tienda (web_fetch) y usarla como fuente."""
+    from app import config
+
+    monkeypatch.setattr(ai, "settings", config.Settings(anthropic_api_key="sk-ant-test", claude_model="claude-haiku-5-5"))
+    url = "https://www.zara.com/es/es/abrigo-lana-p0123.html"
+    calls = []
+
+    class FakeMessages:
+        async def create(self, **kwargs):
+            calls.append(kwargs)
+            return _Response(
+                [
+                    _Block("web_fetch_tool_result", data={"content": {"url": url}}),
+                    _Block("text", f"Precio en la tienda.\nPRECIO: 89,95 € | {url}"),
+                ],
+                "end_turn",
+            )
+
+    monkeypatch.setattr(ai, "_get_client", lambda: type("C", (), {"beta": type("B", (), {"messages": FakeMessages()})()})())
+    profile = ProductProfile(name="Abrigo de lana", category="ropa", category_group="moda", search_queries=["abrigo lana"])
+    price = asyncio.run(ai.find_new_price(profile, url))
+    assert price is not None and price.price_eur == 89.95 and price.source_name == "zara.com"
+    assert [t["name"] for t in calls[0]["tools"]] == ["web_fetch", "web_search"]
+    assert url in calls[0]["messages"][0]["content"]
+    # Sin enlace ni marca y modelo, no se busca (ni se llama a Claude).
+    assert asyncio.run(ai.find_new_price(profile)) is None and len(calls) == 1

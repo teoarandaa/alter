@@ -22,6 +22,12 @@ def _bool(value: str | None, default: bool = False) -> bool:
 class Settings:
     anthropic_api_key: str | None = field(default_factory=lambda: os.getenv("ANTHROPIC_API_KEY") or None)
     claude_model: str = field(default_factory=lambda: os.getenv("CLAUDE_MODEL", "claude-opus-5-5"))
+    # Buscar en internet el precio nuevo cuando no se conoce (búsqueda web de Claude, ~1 céntimo por búsqueda
+    # más tokens). Solo con marca y modelo. Modelo propio opcional; si no, el de CLAUDE_MODEL.
+    price_search_enabled: bool = field(default_factory=lambda: _bool(os.getenv("ALTER_PRICE_SEARCH"), default=True))
+    price_search_model: str | None = field(default_factory=lambda: os.getenv("CLAUDE_PRICE_MODEL") or None)
+    # Segundos que se espera, como mucho, al precio después de tener los anuncios.
+    price_search_timeout_s: float = field(default_factory=lambda: float(os.getenv("ALTER_PRICE_SEARCH_TIMEOUT", "20")))
     apify_token: str | None = field(default_factory=lambda: os.getenv("APIFY_TOKEN") or None)
     # Modo demo: devuelve resultados de ejemplo sin llamar a Apify.
     # Se activa solo si no hay token de Apify, o forzándolo con ALTER_DEMO_MODE=1.

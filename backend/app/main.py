@@ -154,7 +154,7 @@ async def search_by_url(body: SearchByUrlRequest, request: Request) -> SearchRes
         _log_ai_failure(exc, url)
         profile, ai_used = ai.heuristic_page_profile(page, url, body.notes), False
     usage.record_search(request)
-    resp = await run_search(profile, source_image=page.image if page else None, ai_used=ai_used)
+    resp = await run_search(profile, source_image=page.image if page else None, ai_used=ai_used, source_url=url)
     insights.record(resp, "url", request, ai_used)
     return resp
 
