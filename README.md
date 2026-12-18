@@ -43,7 +43,7 @@ frontend/   Web en Next.js 16 + TypeScript + Tailwind + Motion
 ### Patrocinios (estrategia de negocio)
 
 `backend/platforms.json` controla, por plataforma, `priority` (sale antes), `max_results` (cuántos anuncios
-muestra) y `sponsored`. Al cerrar un acuerdo con una plataforma, basta con subir esos valores. Los anuncios
+pide en cada tanda) y `sponsored`. Al cerrar un acuerdo con una plataforma, basta con subir esos valores. Los anuncios
 patrocinados llevan la etiqueta «Patrocinado» y `rel="sponsored"`: la normativa de consumo de la UE obliga a
 indicar cuándo un resultado aparece destacado por pago.
 
@@ -103,6 +103,10 @@ Abre http://localhost:3000.
   de electrónica cuesta unos 0,09 $ más que una normal. `max_results` en `platforms.json` limita cuántos anuncios
   se piden por plataforma. Coches.net y AutoScout24 tienen además un tope de 0,05 $ por búsqueda
   (`max_charge_usd`).
+- **«Ver más»**: la web enseña los anuncios de 30 en 30 y solo vuelve a consultar los scrapers cuando no le quedan
+  30 guardados. Salvo Refurbed, ninguno deja empezar en la página 2, así que cada tanda vuelve a pedir (y pagar)
+  los anuncios anteriores: en un producto general, el primer «Ver más» cuesta unos 0,17 $ y el quinto unos 0,45 $
+  (en electrónica, más o menos el doble). `ALTER_MAX_LOAD_MORE` (5 por defecto) limita las tandas por búsqueda.
 - **Límites del plan gratuito de Apify**: 5 scrapers a la vez y 16 GB de memoria en total. Alter lanza como mucho
   `ALTER_APIFY_MAX_CONCURRENCY` (4 por defecto) a la vez dentro de cada búsqueda, pero con varios usuarios buscando
   al mismo tiempo se superaría el límite: al publicar hace falta un plan de pago.

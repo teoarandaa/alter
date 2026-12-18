@@ -56,6 +56,12 @@ Flujo de una búsqueda (`POST /api/search/url | text | image` en `main.py`):
 4. `ai.py` vuelve a llamar a Claude para clasificar cada anuncio (igual / similar / descartado).
 5. `search.py` calcula el ahorro y ordena: coincidencias exactas → prioridad de plataforma → parecido → precio.
 6. Las webs sin scraper se devuelven como enlaces de búsqueda (`build_links`), filtradas por `categories`.
+7. La respuesta trae `next_cursor` para el botón «Ver más» (`POST /api/search/more`, `load_more` en `search.py`):
+   un cursor firmado con HMAC (`cursor.py`) que lleva la ficha, la búsqueda y el punto de cada web y los anuncios
+   ya vistos, porque el backend no guarda estado. Solo Refurbed deja empezar en una página (`NATIVE_PAGING`): a las
+   demás se les vuelven a pedir los anuncios anteriores y se saltan (`Batch.offset`), así que cada tanda cuesta
+   más que la anterior. `ALTER_MAX_LOAD_MORE` limita las tandas por búsqueda. «Ver más» no cuenta como búsqueda
+   en `usage.py` ni en las estadísticas.
 
 `backend/platforms.json` es la fuente de verdad de cada plataforma: actor de Apify, `categories` (grupos a los que
 aplica; `general` = siempre), `priority`, `max_results` y `sponsored`. Los patrocinios se gestionan solo cambiando
@@ -102,6 +108,8 @@ búsqueda.
   estructurados en `lib/structured-data.ts`; `sitemap.ts`, `robots.ts` y `opengraph-image.tsx`. Solo el dominio
   de producción se deja indexar. El plan y el estado del SEO están en `docs/SEO.md`.
 - **Guías**: contenido en `content/guides.tsx`; opiniones de la portada en `content/valoraciones.json`.
+- **Resultados**: `Results.tsx` enseña 30 anuncios cada vez (`PAGE_SIZE`). Guarda los que sobran de cada tanda y
+  solo pide más al backend (`loadMore`) cuando no quedan 30 guardados.
 - **API**: `lib/api.ts` llama al backend en `NEXT_PUBLIC_API_URL`. `BackendWarmup` despierta el backend (hosting
   gratuito que se duerme).
 - **Analítica**: Umami (`lib/analytics.ts`), sin cookies; solo se activa con `NEXT_PUBLIC_UMAMI_WEBSITE_ID` y no
