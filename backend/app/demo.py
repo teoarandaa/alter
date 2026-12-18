@@ -19,7 +19,6 @@ SEARCH_URLS = {
     "ebay": "https://www.ebay.es/sch/i.html?_nkw={q}&LH_ItemCondition=3000",
     "backmarket": "https://www.backmarket.es/es-es/search?q={q}",
     "refurbed": "https://www.refurbed.es/search/?query={q}",
-    "amazonrenewed": "https://www.amazon.es/s?k={q}&i=renewed",
     "cex": "https://es.webuy.com/search?stext={q}",
     "cochesnet": "https://www.coches.net/segunda-mano/",
     "autoscout24": "https://www.autoscout24.es/lst?atype=C&cy=E&ustate=U",
@@ -34,7 +33,7 @@ def demo_batch(
 ) -> Batch:
     """Tanda de anuncios de ejemplo a partir de `offset`. Cada web tiene entre una y tres tandas por búsqueda,
     para poder probar el botón «Ver más» sin Apify. Con precio máximo y sin precio nuevo, los precios rondan el
-    máximo y algunos lo pasan, como en las webs que no filtran por precio (CeX, Amazon): así se ve el corte de
+    máximo y algunos lo pasan, como en las webs que no filtran por precio (CeX): así se ve el corte de
     search.py."""
     seed = int(hashlib.sha256(f"{platform.key}:{query}".encode()).hexdigest()[:8], 16)
     rng = random.Random(seed)

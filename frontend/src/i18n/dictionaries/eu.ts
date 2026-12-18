@@ -235,7 +235,7 @@ const eu: Dictionary = {
     electronica: {
       title: "Elektronika eta berrituak",
       intro:
-        "Mugikor, eramangarri edo kontsola bat bilatzen baduzu, Back Market, Refurbed, Amazon Reacondicionados eta CeX-en iragarkiak ere erakusten dizkizugu, eta Rebuyren esteka ematen dizugu.",
+        "Mugikor, eramangarri edo kontsola bat bilatzen baduzu, Back Market, Refurbed eta CeX-en iragarkiak ere erakusten dizkizugu, eta Rebuyren esteka ematen dizugu.",
     },
     moda: {
       title: "Moda",
@@ -282,10 +282,6 @@ const eu: Dictionary = {
     refurbed: {
       description: "Elektronika berritua, berrikusia eta bermeduna.",
       products: ["Mugikorrak", "Eramangarriak", "Tabletak", "Erloju adimendunak"],
-    },
-    amazonrenewed: {
-      description: "Amazon.es-en saltzen diren produktu berrituak eta berrikusiak.",
-      products: ["Mugikorrak", "Eramangarriak", "Etxetresna txikiak", "Audioa"],
     },
     cex: {
       description: "Erabilitako teknologia eta aisialdiaren salerosketa, Espainian denda fisikoak dituena.",

@@ -238,7 +238,7 @@ const fala: Dictionary = {
     electronica: {
       title: "Electrónica i reacondicionaus",
       intro:
-        "Si buscas un móvil, un portátil ou una consola, amostramu-ti tamén os anuncius de Back Market, Refurbed, Amazon Reacondicionados i CeX, i damu-ti o enlaci de Rebuy.",
+        "Si buscas un móvil, un portátil ou una consola, amostramu-ti tamén os anuncius de Back Market, Refurbed i CeX, i damu-ti o enlaci de Rebuy.",
     },
     moda: {
       title: "Moda",
@@ -285,10 +285,6 @@ const fala: Dictionary = {
     refurbed: {
       description: "Electrónica reacondicionada, revisada i con garantía.",
       products: ["Móvilis", "Portátilis", "Tabletas", "Relós intelixentis"],
-    },
-    amazonrenewed: {
-      description: "Produtus reacondicionaus i revisaus que si vendin en Amazon.es.",
-      products: ["Móvilis", "Portátilis", "Electrodomésticus pequenus", "Audiu"],
     },
     cex: {
       description: "Compraventa de tecnoloxía i entretenimentu usaus, con tendas físicas en España.",

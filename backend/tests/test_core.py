@@ -111,10 +111,10 @@ def test_links_for_platforms_without_api():
 
     electronics = [l.platform for l in build_links("iphone 13", "electronica")]
     # Primero las especializadas en electrónica que solo se enlazan, después las generales.
-    # Back Market, Refurbed, Amazon y CeX no salen como enlace: Alter muestra sus anuncios.
+    # Back Market, Refurbed y CeX no salen como enlace: Alter muestra sus anuncios.
     assert electronics[0] == "rebuy"
     assert set(electronics[1:]) == general
-    assert not {"backmarket", "refurbed", "amazonrenewed", "cex", "percentil", "iberlibro"} & set(electronics)
+    assert not {"backmarket", "refurbed", "cex", "percentil", "iberlibro"} & set(electronics)
 
     fashion = {l.platform for l in build_links("abrigo", "moda")}
     assert {"vestiaire", "percentil", "etsyvintage"} <= fashion and "backmarket" not in fashion
@@ -280,7 +280,7 @@ def test_scrapers_chosen_by_product_group():
     general = {"wallapop", "milanuncios", "vinted", "ebay"}
     assert scrapers("general") == general
     assert scrapers("moda") == general
-    assert scrapers("electronica") == general | {"backmarket", "refurbed", "amazonrenewed", "cex"}
+    assert scrapers("electronica") == general | {"backmarket", "refurbed", "cex"}
     assert scrapers("libros_ocio") == general | {"cex"}
 
 
@@ -299,13 +299,6 @@ def test_normalize_new_electronics_scrapers():
     }], 10)
     assert rf[0].id == "refurbed-14162b" and rf[0].title == "iPhone 13 · 128 GB | Dual-SIM | Medianoche"
     assert rf[0].condition == "Reacondicionado · Muy bueno"
-
-    az = normalize_items("amazonrenewed", [{
-        "asin": "B09MGFJK73", "title": "Apple iPhone 13, 128GB, Medianoche (Reacondicionado)",
-        "price": {"value": 261.06, "currency": "€"}, "imageUrl": "https://m.media-amazon.com/i.jpg",
-    }], 10)
-    assert az[0].url == "https://www.amazon.es/dp/B09MGFJK73" and az[0].price_eur == 261.06
-    assert "(Reacondicionado)" not in az[0].title
 
     cex = normalize_items("cex", [{
         "boxId": "SAPPI13128GALIBB", "title": "Apple iPhone 13 128GB Azul, Libre B", "sellPrice": 320, "in_stock": True,
@@ -667,7 +660,7 @@ def test_load_more_endpoint(monkeypatch):
 
 
 def test_max_price_reaches_each_scraper():
-    """El precio máximo va a cada web a su manera (en euros enteros, hacia arriba); CeX y Amazon no lo admiten."""
+    """El precio máximo va a cada web a su manera (en euros enteros, hacia arriba); CeX no lo admite."""
     from app.platforms import ADAPTERS, MAX_PRICE_FIELDS, MAX_PRICE_URL_PARAMS, with_max_price
 
     assert with_max_price("wallapop", {"keyword": "silla"}, None) == {"keyword": "silla"}
@@ -684,12 +677,12 @@ def test_max_price_reaches_each_scraper():
     autoscout = with_max_price("autoscout24", {"startUrls": ["https://www.autoscout24.es/lst/seat/ibiza?atype=C"]}, 9000)
     assert autoscout["startUrls"] == ["https://www.autoscout24.es/lst/seat/ibiza?atype=C&priceto=9000"]
 
-    for key in ("cex", "amazonrenewed"):
+    for key in ("cex",):
         build_input, _ = ADAPTERS[key]
         payload = build_input("iphone 13", 10)
         assert with_max_price(key, payload, 300) == payload
     # Toda web con scraper está en una de las tres listas: si se añade una, hay que decidir qué hacer con el precio.
-    assert set(ADAPTERS) == set(MAX_PRICE_FIELDS) | set(MAX_PRICE_URL_PARAMS) | {"cex", "amazonrenewed"}
+    assert set(ADAPTERS) == set(MAX_PRICE_FIELDS) | set(MAX_PRICE_URL_PARAMS) | {"cex"}
 
 
 def test_search_respects_max_price(monkeypatch):

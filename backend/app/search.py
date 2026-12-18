@@ -38,7 +38,7 @@ def _error_text(exc: httpx.HTTPError) -> str:
 
 def within_budget(listings: list[Listing], max_price: float | None) -> list[Listing]:
     """Quita los anuncios que pasan del precio máximo del usuario. Casi todas las webs ya lo filtran al buscar,
-    pero no todas (CeX, Amazon) y algunas redondean. Los anuncios sin precio («a convenir») se quedan."""
+    pero no todas (CeX) y algunas redondean. Los anuncios sin precio («a convenir») se quedan."""
     if not max_price:
         return listings
     return [item for item in listings if item.price_eur is None or item.price_eur <= max_price]

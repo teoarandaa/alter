@@ -239,7 +239,7 @@ const balear: Dictionary = {
     electronica: {
       title: "Electrònica i reacondicionats",
       intro:
-        "Si cerques un mòbil, un portàtil o una consola, també et mostram ets anuncis de Back Market, Refurbed, Amazon Reacondicionados i CeX, i t'enllaçam Rebuy.",
+        "Si cerques un mòbil, un portàtil o una consola, també et mostram ets anuncis de Back Market, Refurbed i CeX, i t'enllaçam Rebuy.",
     },
     moda: {
       title: "Moda",
@@ -286,10 +286,6 @@ const balear: Dictionary = {
     refurbed: {
       description: "Electrònica reacondicionada, revisada i amb garantia.",
       products: ["Mòbils", "Portàtils", "Tauletes", "Rellotges intel·ligents"],
-    },
-    amazonrenewed: {
-      description: "Productes reacondicionats i revisats que es venen a Amazon.es.",
-      products: ["Mòbils", "Portàtils", "Petits electrodomèstics", "Àudio"],
     },
     cex: {
       description: "Compravenda de tecnologia i entreteniment usats, amb botigues físiques a Espanya.",

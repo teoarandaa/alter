@@ -184,7 +184,7 @@ export const GUIDES: Guide[] = [
       "Un reacondicionado de tienda suele costar algo más que uno de particular, pero tiene garantía de al menos un año.",
     ],
     search: { label: "Buscar un móvil de segunda mano", query: "iPhone 13 128 GB" },
-    platforms: ["backmarket", "refurbed", "amazonrenewed", "cex", "wallapop", "ebay"],
+    platforms: ["backmarket", "refurbed", "cex", "wallapop", "ebay"],
     related: ["comprar-segunda-mano-sin-riesgos", "portatil-segunda-mano", "consola-segunda-mano"],
     body: (
       <>
@@ -279,7 +279,7 @@ export const GUIDES: Guide[] = [
       "Prueba teclado, touchpad, pantalla, puertos, webcam y que no se calienta ni hace ruidos raros.",
     ],
     search: { label: "Buscar un portátil de segunda mano", query: "MacBook Air M1" },
-    platforms: ["backmarket", "refurbed", "amazonrenewed", "cex", "rebuy", "wallapop"],
+    platforms: ["backmarket", "refurbed", "cex", "rebuy", "wallapop"],
     related: ["movil-segunda-mano", "comprar-segunda-mano-sin-riesgos"],
     body: (
       <>
@@ -484,7 +484,7 @@ export const GUIDES: Guide[] = [
       "Los aparatos que se manejan con una app deben quedar desvinculados de la cuenta del vendedor.",
     ],
     search: { label: "Buscar electrodomésticos de segunda mano", query: "lavadora 8 kg" },
-    platforms: ["wallapop", "milanuncios", "cashconverters", "amazonrenewed", "secondbest"],
+    platforms: ["wallapop", "milanuncios", "cashconverters", "secondbest"],
     related: ["muebles-segunda-mano", "comprar-segunda-mano-sin-riesgos", "consola-segunda-mano"],
     body: (
       <>

@@ -152,18 +152,6 @@
       "sponsored": false,
       "color": "#00A0E2"
     },
-    "amazonrenewed": {
-      "name": "Amazon Reacondicionados",
-      "type": "apify",
-      "actor": "junglee~Amazon-crawler",
-      "categories": [
-        "electronica"
-      ],
-      "priority": 20,
-      "max_results": 8,
-      "sponsored": false,
-      "color": "#FF9900"
-    },
     "vestiaire": {
       "name": "Vestiaire Collective",
       "type": "link",

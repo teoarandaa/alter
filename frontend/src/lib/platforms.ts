@@ -85,13 +85,6 @@ export const PLATFORM_SECTIONS: PlatformSection[] = [
         color: "#1A1A1A",
       },
       {
-        key: "amazonrenewed",
-        inline: true,
-        name: "Amazon",
-        url: "https://www.amazon.es/s?k=reacondicionado&i=renewed",
-        color: "#FF9900",
-      },
-      {
         key: "cex",
         inline: true,
         name: "CeX",

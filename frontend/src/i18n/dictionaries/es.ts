@@ -245,7 +245,7 @@ const es = {
     electronica: {
       title: "Electrónica y reacondicionados",
       intro:
-        "Si buscas un móvil, un portátil o una consola, te enseñamos también los anuncios de Back Market, Refurbed, Amazon Reacondicionados y CeX, y te enlazamos Rebuy.",
+        "Si buscas un móvil, un portátil o una consola, te enseñamos también los anuncios de Back Market, Refurbed y CeX, y te enlazamos Rebuy.",
     },
     moda: {
       title: "Moda",
@@ -293,10 +293,6 @@ const es = {
     refurbed: {
       description: "Electrónica reacondicionada, revisada y con garantía.",
       products: ["Móviles", "Portátiles", "Tablets", "Relojes inteligentes"],
-    },
-    amazonrenewed: {
-      description: "Productos reacondicionados y revisados que se venden en Amazon.es.",
-      products: ["Móviles", "Portátiles", "Electrodomésticos pequeños", "Audio"],
     },
     cex: {
       description: "Compraventa de tecnología y entretenimiento usados, con tiendas físicas en España.",

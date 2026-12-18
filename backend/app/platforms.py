@@ -180,18 +180,6 @@ def _input_backmarket(query: str, limit: int) -> dict:
     return {"searchText": query, "country": "es", "maxItems": limit}
 
 
-def _input_amazonrenewed(query: str, limit: int) -> dict:
-    # i=renewed limita la búsqueda a Amazon Reacondicionados.
-    return {
-        "categoryOrProductUrls": [{"url": f"https://www.amazon.es/s?k={quote_plus(query)}&i=renewed"}],
-        "maxItemsPerStartUrl": limit,
-        # Amazon no deja pasar de la página 7 en muchas búsquedas.
-        "maxSearchPagesPerStartUrl": _pages(limit, 16, most=7),
-        "scrapeProductDetails": False,
-        "language": "es",
-    }
-
-
 def _input_cex(query: str, limit: int) -> dict:
     return {
         "country_code": "es",
@@ -428,26 +416,6 @@ def _norm_refurbed(item: dict) -> Listing | None:
     )
 
 
-def _norm_amazonrenewed(item: dict) -> Listing | None:
-    price = item.get("price") or {}
-    if isinstance(price, dict):
-        if (price.get("currency") or "€") not in {"€", "EUR"}:
-            return None
-        price = price.get("value")
-    asin = item.get("asin")
-    if not asin:
-        return None
-    return Listing(
-        id=f"amazonrenewed-{asin}",
-        platform="amazonrenewed",
-        title=(item.get("title") or "").replace(" (Reacondicionado)", ""),
-        price_eur=parse_price(price),
-        url=f"https://www.amazon.es/dp/{asin}",
-        image=_image(item.get("imageUrl")),
-        condition="Reacondicionado",
-    )
-
-
 def _cex_image(url: str | None) -> str | None:
     """CeX da la ruta de la imagen con espacios y acentos sin codificar."""
     if not url or not url.startswith("http"):
@@ -540,7 +508,6 @@ ADAPTERS: dict[str, tuple[Callable[[str, int], dict] | None, Callable[[dict], Li
     "vinted": (_input_vinted, _norm_vinted),
     "ebay": (_input_ebay, _norm_ebay),
     "backmarket": (_input_backmarket, _norm_backmarket),
-    "amazonrenewed": (_input_amazonrenewed, _norm_amazonrenewed),
     "cex": (_input_cex, _norm_cex),
     "refurbed": (_params_refurbed, _norm_refurbed),
     # Las de vehículos arman su búsqueda con la ficha del producto (PROFILE_INPUTS).
@@ -555,7 +522,7 @@ PROFILE_INPUTS: dict[str, Callable[[ProductProfile, int, httpx.AsyncClient], Awa
 }
 
 # Precio máximo del usuario. Cada web lo recibe a su manera: un campo de la entrada del actor o, en las que
-# buscan por URL, un parámetro de la URL. CeX (que lo pide en libras) y Amazon no lo admiten: a esas, como
+# buscan por URL, un parámetro de la URL. CeX no lo admite (lo pide en libras): a esa, como
 # a todas, las filtra después search.py.
 MAX_PRICE_FIELDS = {
     "wallapop": "max_price",

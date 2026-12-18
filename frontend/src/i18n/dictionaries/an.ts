@@ -238,7 +238,7 @@ const an: Dictionary = {
     electronica: {
       title: "Electronica y reacondicionaus",
       intro:
-        "Si buscas un mobil, un portatil u una consola, t'amostramos tamién os anuncios de Back Market, Refurbed, Amazon Reacondicionados y CeX, y te vinclamos Rebuy.",
+        "Si buscas un mobil, un portatil u una consola, t'amostramos tamién os anuncios de Back Market, Refurbed y CeX, y te vinclamos Rebuy.",
     },
     moda: {
       title: "Moda",
@@ -285,10 +285,6 @@ const an: Dictionary = {
     refurbed: {
       description: "Electronica reacondicionada, revisada y con garantía.",
       products: ["Mobils", "Portatils", "Tabletas", "Reloches intelichents"],
-    },
-    amazonrenewed: {
-      description: "Productos reacondicionaus y revisaus que se venden en Amazon.es.",
-      products: ["Mobils", "Portatils", "Electrodomesticos chicotz", "Audio"],
     },
     cex: {
       description: "Compravenda de tecnolochía y entretenimiento usaus, con botigas fisicas en España.",
