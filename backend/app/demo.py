@@ -9,7 +9,7 @@ import hashlib
 import random
 from urllib.parse import quote_plus
 
-from .platforms import Platform
+from .platforms import Batch, Platform
 from .schemas import Listing, ProductProfile
 
 SEARCH_URLS = {
@@ -29,23 +29,29 @@ CITIES = ["Madrid", "Barcelona", "Valencia", "Sevilla", "Bilbao", "Zaragoza", "M
 SUFFIXES = ["", " - poco uso", " (como nuevo)", " + accesorios", " con factura", " impecable"]
 
 
-def demo_listings(platform: Platform, profile: ProductProfile, query: str) -> list[Listing]:
+def demo_batch(platform: Platform, profile: ProductProfile, query: str, offset: int = 0) -> Batch:
+    """Tanda de anuncios de ejemplo a partir de `offset`. Cada web tiene entre una y tres tandas por búsqueda,
+    para poder probar el botón «Ver más» sin Apify."""
     seed = int(hashlib.sha256(f"{platform.key}:{query}".encode()).hexdigest()[:8], 16)
     rng = random.Random(seed)
     base_price = profile.new_price_eur or rng.choice([60, 120, 250, 480])
-    count = rng.randint(2, min(5, platform.max_results))
+    total = rng.randint(2, 3 * platform.max_results)
     listings = []
-    for i in range(count):
+    for i in range(total):
         price = round(base_price * rng.uniform(0.35, 0.85), 0)
-        listings.append(
-            Listing(
-                id=f"demo-{platform.key}-{i}",
-                platform=platform.key,
-                title=f"{profile.name}{rng.choice(SUFFIXES)}",
-                price_eur=price,
-                url=SEARCH_URLS[platform.key].format(q=quote_plus(query)),
-                location=rng.choice(CITIES),
-                condition=rng.choice(CONDITIONS),
+        title = f"{profile.name}{rng.choice(SUFFIXES)}"
+        location, condition = rng.choice(CITIES), rng.choice(CONDITIONS)
+        if offset <= i < offset + platform.max_results:
+            listings.append(
+                Listing(
+                    id=f"demo-{platform.key}-{i}",
+                    platform=platform.key,
+                    title=title,
+                    price_eur=price,
+                    url=SEARCH_URLS[platform.key].format(q=quote_plus(query)),
+                    location=location,
+                    condition=condition,
+                )
             )
-        )
-    return listings
+    end = min(total, offset + platform.max_results)
+    return Batch(listings, offset=end, exhausted=end >= total)

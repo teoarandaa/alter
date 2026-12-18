@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import math
 import re
 import unicodedata
 from dataclasses import dataclass
@@ -136,12 +137,24 @@ def vehicle_kind(profile: ProductProfile) -> Literal["car", "moto"] | None:
 # Entrada de cada actor de Apify
 # ---------------------------------------------------------------------------
 
+def _pages(limit: int, per_page: int, most: int = 10) -> int:
+    """Páginas de la web que hay que recorrer para llegar a `limit` anuncios."""
+    return max(1, min(most, math.ceil(limit / per_page)))
+
+
 def _input_wallapop(query: str, limit: int) -> dict:
-    return {"keyword": query, "order_by": "most_relevance", "max_pages": 1}
+    # El actor no tiene tope de anuncios: devuelve páginas enteras de 40 (y se cobran todas).
+    return {"keyword": query, "order_by": "most_relevance", "max_pages": _pages(limit, 40)}
 
 
 def _input_milanuncios(query: str, limit: int) -> dict:
-    return {"keywords": query, "maxItems": limit, "maxPages": 1, "fetchDetails": False, "stripSellerPII": True}
+    return {
+        "keywords": query,
+        "maxItems": limit,
+        "maxPages": _pages(limit, 40),
+        "fetchDetails": False,
+        "stripSellerPII": True,
+    }
 
 
 def _input_vinted(query: str, limit: int) -> dict:
@@ -172,7 +185,8 @@ def _input_amazonrenewed(query: str, limit: int) -> dict:
     return {
         "categoryOrProductUrls": [{"url": f"https://www.amazon.es/s?k={quote_plus(query)}&i=renewed"}],
         "maxItemsPerStartUrl": limit,
-        "maxSearchPagesPerStartUrl": 1,
+        # Amazon no deja pasar de la página 7 en muchas búsquedas.
+        "maxSearchPagesPerStartUrl": _pages(limit, 16, most=7),
         "scrapeProductDetails": False,
         "language": "es",
     }
@@ -219,7 +233,13 @@ async def _input_cochesnet(profile: ProductProfile, limit: int, client: httpx.As
     saldría todo el catálogo."""
     if not profile.brand:
         return None
-    data: dict = {"make": profile.brand.strip(), "maxItems": limit, "maxPages": 1, "stripSellerPII": True}
+    data: dict = {
+        "make": profile.brand.strip(),
+        "maxItems": limit,
+        # Coches.net pide a los scrapers no pasar de la página 6 (unos 35 anuncios por página).
+        "maxPages": _pages(limit, 35, most=6),
+        "stripSellerPII": True,
+    }
     if profile.model:
         data["model"] = profile.model.strip()
     fuel, min_year = vehicle_filters(profile)
@@ -546,10 +566,19 @@ def _apify_slot() -> asyncio.Semaphore:
 
 
 def normalize_items(platform_key: str, items: list[dict], limit: int) -> list[Listing]:
+    return _normalize(platform_key, items, limit)[0]
+
+
+def _normalize(platform_key: str, items: list[dict], limit: int) -> tuple[list[Listing], int]:
+    """Anuncios normalizados (como mucho `limit`) y cuántos elementos de `items` se han leído para sacarlos."""
     _, normalizer = ADAPTERS[platform_key]
     listings: list[Listing] = []
     seen: set[str] = set()
+    read = 0
     for raw in items:
+        if len(listings) >= limit:
+            break
+        read += 1
         if not isinstance(raw, dict):
             continue
         try:
@@ -563,28 +592,57 @@ def normalize_items(platform_key: str, items: list[dict], limit: int) -> list[Li
             listing.price_eur = None  # 0 € o 1 € suele ser «a convenir», no un precio real
         seen.add(listing.id)
         listings.append(listing)
-        if len(listings) >= limit:
-            break
-    return listings
+    return listings, read
+
+
+# Webs que pueden empezar en una página concreta: devuelven en qué página seguir.
+NATIVE_PAGING = {"refurbed"}
+
+
+@dataclass
+class Batch:
+    """Una tanda de anuncios de una web y por dónde seguir para pedir la siguiente."""
+
+    listings: list[Listing]
+    # Anuncios en bruto ya leídos de esta búsqueda (contando las tandas anteriores). Las webs sin
+    # paginación propia empiezan siempre por el primero, así que la tanda siguiente vuelve a pedirlos y los salta.
+    offset: int = 0
+    # Página donde sigue la búsqueda, en las webs de NATIVE_PAGING.
+    page: int | None = None
+    # La web no tiene más anuncios para esta búsqueda.
+    exhausted: bool = False
 
 
 async def search_apify(
-    platform: Platform, query: str, client: httpx.AsyncClient, profile: ProductProfile | None = None
-) -> list[Listing]:
+    platform: Platform,
+    query: str,
+    client: httpx.AsyncClient,
+    profile: ProductProfile | None = None,
+    offset: int = 0,
+    page: int | None = None,
+) -> Batch:
+    """Pide a Apify la tanda de anuncios que empieza en `offset` (o en `page`, si la web pagina sola)."""
     build_input, _ = ADAPTERS[platform.key]
+    native = platform.key in NATIVE_PAGING
+    skip = 0 if native else offset
+    want = skip + platform.max_results
     if platform.uses_profile:
         if profile is None:
-            return []
-        payload = await PROFILE_INPUTS[platform.key](profile, platform.max_results, client)
+            return Batch([], exhausted=True)
+        payload = await PROFILE_INPUTS[platform.key](profile, want, client)
         if payload is None:
-            return []  # sin marca no hay búsqueda posible
+            return Batch([], exhausted=True)  # sin marca no hay búsqueda posible
     else:
         assert build_input is not None
-        payload = build_input(query, platform.max_results)
+        payload = build_input(query, want)
+    if native and page:
+        payload["page"] = page
     headers = {"Authorization": f"Bearer {settings.apify_token}"}
+    next_page: int | None = None
+    has_more = False
     async with _apify_slot():
         if platform.type == "apify_standby":
-            # Actor que funciona como API: GET /search; responde {"ok": true, "data": [...]}.
+            # Actor que funciona como API: GET /search; responde {"ok": true, "data": [...], "nextPage", "hasMore"}.
             resp = await client.get(
                 f"{(platform.standby_url or '').rstrip('/')}/search",
                 params=payload,
@@ -593,7 +651,10 @@ async def search_apify(
             )
             resp.raise_for_status()
             body = resp.json()
-            items = body.get("data") if isinstance(body, dict) and body.get("ok") else []
+            ok = isinstance(body, dict) and body.get("ok")
+            items = body.get("data") if ok else []
+            if ok and isinstance(body.get("nextPage"), int):
+                next_page, has_more = body["nextPage"], bool(body.get("hasMore"))
         else:
             params: dict = {"timeout": int(settings.apify_timeout_s), "clean": "true"}
             if platform.memory_mb:
@@ -609,7 +670,13 @@ async def search_apify(
             )
             resp.raise_for_status()
             items = resp.json()
-    return normalize_items(platform.key, items if isinstance(items, list) else [], platform.max_results)
+    items = items if isinstance(items, list) else []
+    listings, read = _normalize(platform.key, items[skip:], platform.max_results)
+    if native:
+        return Batch(listings, page=next_page, exhausted=not has_more or next_page is None)
+    # Si la web ha dado menos de lo pedido y ya se ha leído todo, no tiene más.
+    exhausted = len(items) < want and skip + read >= len(items)
+    return Batch(listings, offset=skip + read, exhausted=exhausted)
 
 
 def build_links(query: str, category_group: str = "general") -> list[PlatformLink]:

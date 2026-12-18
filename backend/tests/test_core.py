@@ -543,3 +543,111 @@ def test_autoscout_city_and_vehicle_filters():
     assert vehicle_filters(golf) == ("gasolina", 2019)
     # Si se mencionan dos combustibles no se filtra por ninguno.
     assert vehicle_filters(_vehicle("Golf GTD o GTI", queries=["golf gtd", "golf gasolina"]))[0] is None
+
+
+def test_cursor_is_signed_and_expires():
+    from app import cursor
+
+    token = cursor.encode({"round": 0, "seen": ["abc"]}, now=1000)
+    assert cursor.decode(token, now=1001)["seen"] == ["abc"]
+    body, _, signature = token.partition(".")
+    # Cambiar el contenido (p. ej. para pedir miles de anuncios) invalida la firma.
+    other = cursor.encode({"round": 0, "seen": ["xyz"]}, now=1000).partition(".")[0]
+    for bad in (f"{other}.{signature}", f"{body}.firma", "", "sin-punto", f"{body}.ñ"):
+        with pytest.raises(cursor.CursorError):
+            cursor.decode(bad, now=1001)
+    with pytest.raises(cursor.CursorExpired):
+        cursor.decode(token, now=1000 + cursor.TTL_S + 1)
+
+
+def test_search_apify_continues_where_it_left(monkeypatch):
+    """Las webs sin paginación propia vuelven a pedir lo ya visto y lo saltan; Refurbed sigue por su página."""
+    import json
+
+    import httpx
+
+    from app import platforms as plat
+
+    calls = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.method == "GET":  # Refurbed (actor en modo API)
+            params = dict(request.url.params)
+            calls.append(params)
+            page = int(params.get("page", 1))
+            data = [{"title": f"iPhone {page}-{i}", "price": 300, "currency": "EUR",
+                     "url": f"https://www.refurbed.es/p/iphone-{page}-{i}/"} for i in range(int(params["maxResults"]))]
+            return httpx.Response(200, json={"ok": True, "data": data, "nextPage": page + 1, "hasMore": page < 2})
+        payload = json.loads(request.content)
+        calls.append(payload)
+        if "maxItems" in payload:  # Milanuncios: 15 anuncios en total, el 2.º en otra moneda no cuenta
+            items = [{"id": f"m{i}", "title": f"Silla {i}", "price": 20, "url": f"https://www.milanuncios.com/{i}.htm"}
+                     for i in range(min(payload["maxItems"], 15))]
+            return httpx.Response(200, json=items)
+        # Wallapop: siempre páginas enteras de 40
+        items = [{"id": f"w{i}", "title": f"Silla {i}", "price": 20, "url": f"https://es.wallapop.com/item/w{i}"}
+                 for i in range(40 * payload["max_pages"])]
+        return httpx.Response(200, json=items)
+
+    platforms = load_platforms()
+    profile = ProductProfile(name="Silla", category="muebles", search_queries=["silla"])
+
+    async def run(key, **kwargs):
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            return await plat.search_apify(platforms[key], "silla", client, profile, **kwargs)
+
+    mil = platforms["milanuncios"]
+    first = asyncio.run(run("milanuncios"))
+    assert [l.id for l in first.listings] == [f"milanuncios-m{i}" for i in range(mil.max_results)]
+    assert first.offset == mil.max_results and not first.exhausted
+    second = asyncio.run(run("milanuncios", offset=first.offset))
+    assert calls[-1]["maxItems"] == 2 * mil.max_results
+    assert [l.id for l in second.listings] == [f"milanuncios-m{i}" for i in range(mil.max_results, 15)]
+    assert second.exhausted
+
+    wall = platforms["wallapop"]
+    first = asyncio.run(run("wallapop"))
+    assert calls[-1]["max_pages"] == 1 and len(first.listings) == wall.max_results
+    deep = asyncio.run(run("wallapop", offset=36))
+    assert calls[-1]["max_pages"] == 2 and deep.listings[0].id == "wallapop-w36" and not deep.exhausted
+
+    ref = asyncio.run(run("refurbed"))
+    assert "page" not in calls[-1] and ref.page == 2 and not ref.exhausted
+    ref2 = asyncio.run(run("refurbed", page=ref.page))
+    assert calls[-1]["page"] == "2" and ref2.exhausted
+    assert {l.id for l in ref.listings}.isdisjoint(l.id for l in ref2.listings)
+
+
+def test_load_more_endpoint(monkeypatch):
+    """«Ver más» en modo demo: anuncios nuevos en cada tanda, nunca repetidos, hasta el máximo de tandas."""
+    import dataclasses
+
+    from fastapi.testclient import TestClient
+
+    from app import config, cursor, main, search
+
+    no_keys = config.Settings(anthropic_api_key=None, apify_token=None)
+    no_keys = dataclasses.replace(no_keys, max_load_more=2)
+    for module in (config, ai, search, main, cursor):
+        monkeypatch.setattr(module, "settings", no_keys, raising=False)
+    client = TestClient(main.app)
+
+    res = client.post("/api/search/text", json={"description": "Silla nórdica de madera", "new_price_eur": 120})
+    assert res.status_code == 200, res.text
+    body = res.json()
+    ids = {l["id"] for l in body["listings"]}
+    token, rounds = body["next_cursor"], 0
+    assert token
+    while token:
+        more = client.post("/api/search/more", json={"cursor": token})
+        assert more.status_code == 200, more.text
+        page = more.json()
+        new_ids = {l["id"] for l in page["listings"]}
+        assert not ids & new_ids, "«Ver más» no debe repetir anuncios"
+        assert all(0 <= l["savings_pct"] <= 100 for l in page["listings"])
+        ids |= new_ids
+        token, rounds = page["next_cursor"], rounds + 1
+    assert rounds <= 2
+
+    assert client.post("/api/search/more", json={"cursor": "inventado.firma"}).status_code == 400
+    assert client.post("/api/search/more", json={"cursor": ""}).status_code == 422

@@ -94,3 +94,17 @@ class SearchResponse(BaseModel):
     best_savings_pct: float | None = None
     demo_mode: bool = False
     ai_enabled: bool = True
+    # Para pedir más anuncios con POST /api/search/more; None si no quedan más.
+    next_cursor: str | None = None
+
+
+class SearchMoreRequest(BaseModel):
+    """Siguiente tanda de anuncios de una búsqueda (botón «Ver más»)."""
+
+    cursor: str = Field(min_length=1, max_length=60_000)
+
+
+class SearchMoreResponse(BaseModel):
+    listings: list[Listing]
+    platforms: list[PlatformStatus]
+    next_cursor: str | None = None

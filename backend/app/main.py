@@ -17,11 +17,11 @@ from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Query, 
 from fastapi.responses import Response
 from fastapi.middleware.cors import CORSMiddleware
 
-from . import admin, ai, insights, stats, usage
+from . import admin, ai, cursor, insights, stats, usage
 from .config import settings
 from .product_page import UnsafeUrlError, assert_safe_url, fetch_product_page
-from .schemas import SearchByTextRequest, SearchByUrlRequest, SearchResponse
-from .search import run_search
+from .schemas import SearchByTextRequest, SearchByUrlRequest, SearchMoreRequest, SearchMoreResponse, SearchResponse
+from .search import load_more, run_search
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("alter")
@@ -198,3 +198,14 @@ async def search_by_image(
     resp = await run_search(profile, ai_used=ai_used)
     insights.record(resp, "image", request, ai_used)
     return resp
+
+
+@app.post("/api/search/more", response_model=SearchMoreResponse)
+async def search_more(body: SearchMoreRequest) -> SearchMoreResponse:
+    """Siguiente tanda de anuncios de una búsqueda (botón «Ver más»). No cuenta como búsqueda nueva."""
+    try:
+        return await load_more(body.cursor)
+    except cursor.CursorExpired as exc:
+        raise HTTPException(410, "La búsqueda ha caducado. Vuelve a buscar para ver más anuncios.") from exc
+    except cursor.CursorError as exc:
+        raise HTTPException(400, "No se pueden cargar más anuncios de esta búsqueda.") from exc

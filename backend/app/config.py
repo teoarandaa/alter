@@ -27,6 +27,9 @@ class Settings:
     # Se activa solo si no hay token de Apify, o forzándolo con ALTER_DEMO_MODE=1.
     force_demo: bool = field(default_factory=lambda: _bool(os.getenv("ALTER_DEMO_MODE")))
     max_results_per_platform: int = field(default_factory=lambda: int(os.getenv("ALTER_MAX_RESULTS", "12")))
+    # Veces que se puede pulsar «Ver más» en una búsqueda. Cada vez se vuelve a llamar a los scrapers, y en
+    # casi todas las webs se pagan otra vez los anuncios anteriores (no dejan empezar en la página 2).
+    max_load_more: int = field(default_factory=lambda: int(os.getenv("ALTER_MAX_LOAD_MORE", "5")))
     apify_timeout_s: float = field(default_factory=lambda: float(os.getenv("ALTER_APIFY_TIMEOUT", "120")))
     # El plan gratuito de Apify admite 5 ejecuciones a la vez y 16 GB de memoria en total.
     apify_max_concurrency: int = field(default_factory=lambda: int(os.getenv("ALTER_APIFY_MAX_CONCURRENCY", "4")))
