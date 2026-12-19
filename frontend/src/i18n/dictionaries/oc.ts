@@ -8,7 +8,7 @@ const oc: Dictionary = {
   meta: {
     homeTitle: "Alter · Cercador de segona man: Wallapop, Vinted, eBay e mès",
     homeDescription:
-      "Pega un ligam, puja ua fòto o descriu-lo: Alter cerque aguest article de segona man en Wallapop, Vinted, Milanuncios, eBay e mès webs, e te ditz quant estauvies. Gratuït.",
+      "Pega un ligam, puja ua fòto o descriu-lo: Alter cerque aguest article de segona man en Wallapop, Vinted, eBay e mès webs, e te ditz quant estauvies. Gratuït.",
     tagline: "Segona man. Prumèra opcion.",
     searchTitle: "Cercar de segona man per ligam, fòto o tèxte",
     searchDescription:

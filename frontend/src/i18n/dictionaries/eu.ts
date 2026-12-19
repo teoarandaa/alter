@@ -3,9 +3,9 @@ import type { Dictionary } from "./es";
 
 const eu: Dictionary = {
   meta: {
-    homeTitle: "Alter · Bigarren eskuko bilatzailea: Wallapop, Vinted, eBay eta gehiago",
+    homeTitle: "Alter · Bigarren eskuko bilatzailea: Wallapop, Vinted eta eBay",
     homeDescription:
-      "Itsatsi esteka bat, igo argazki bat edo deskribatu: Alterrek produktu hori bigarren eskuan bilatzen du Wallapop, Vinted, Milanuncios, eBay eta beste webgune batzuetan, eta zenbat aurrezten duzun esaten dizu. Doan.",
+      "Itsatsi esteka bat, igo argazki bat edo deskribatu: Alterrek produktu hori bigarren eskuan bilatzen du Wallapop, Vinted, eBay eta beste webgune batzuetan, eta zenbat aurrezten duzun esaten dizu. Doan.",
     tagline: "Bigarren eskua. Lehen aukera.",
     searchTitle: "Bilatu bigarren eskuan esteka, argazki edo testu bidez",
     searchDescription:

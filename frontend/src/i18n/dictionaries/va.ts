@@ -5,7 +5,7 @@ const va: Dictionary = {
   meta: {
     homeTitle: "Alter · Buscador de segona mà: Wallapop, Vinted, eBay i més",
     homeDescription:
-      "Apega un enllaç, puja una foto o descriu-lo: Alter busca eixe producte de segona mà en Wallapop, Vinted, Milanuncios, eBay i més webs, i et diu quant estalvies. Gratis.",
+      "Apega un enllaç, puja una foto o descriu-lo: Alter busca eixe producte de segona mà en Wallapop, Vinted, eBay i més webs, i et diu quant estalvies. Gratis.",
     tagline: "Segona mà. Primera opció.",
     searchTitle: "Busca de segona mà per enllaç, foto o text",
     searchDescription:

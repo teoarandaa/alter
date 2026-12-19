@@ -8,7 +8,7 @@ const fala: Dictionary = {
   meta: {
     homeTitle: "Alter · Buscador de segunda mau: Wallapop, Vinted, eBay i máis",
     homeDescription:
-      "Pega un enlaci, subi una fotu ou describi-lu: Alter busca esi produtu de segunda mau en Wallapop, Vinted, Milanuncios, eBay i máis webs, i ti di cantu aforras. De baldi.",
+      "Pega un enlaci, subi una fotu ou describi-lu: Alter busca esi produtu de segunda mau en Wallapop, Vinted, eBay i máis webs, i ti di cantu aforras. De baldi.",
     tagline: "Segunda mau. Primeira opción.",
     searchTitle: "Buscal de segunda mau por enlaci, fotu ou testu",
     searchDescription:
