@@ -166,6 +166,15 @@ const es = {
     maxPriceLabel: "Precio máximo en euros",
     maxPricePlaceholder: "Precio máximo en € (opcional)",
     maxPriceSuffix: "€ como máximo",
+    cityLabel: "Tu ciudad",
+    cityNone: "Tu ciudad (opcional)",
+    cityHint: "Elige tu ciudad y verás anuncios cerca de ti en Wallapop, Milanuncios y Facebook Marketplace.",
+    cityNearHint: "Wallapop y Facebook Marketplace, a unos 50 km de {city}; Milanuncios, en su provincia. Las webs con envío, en toda España.",
+    citySearch: "Escribe tu ciudad…",
+    cityClear: "Quitar la ciudad",
+    cityNoResults: "No tenemos esa ciudad. Prueba con la más cercana.",
+    cityWithoutFacebook: "sin Facebook",
+    cityNoFacebook: "Wallapop, a unos 50 km de {city}; Milanuncios, en su provincia. Facebook Marketplace aún no está disponible aquí. Las webs con envío, en toda España.",
     textLabel: "Describe lo que buscas",
     textPlaceholder: "Describe lo que buscas: qué es y, si lo sabes, marca, modelo, talla, color, materiales…",
     textExample: "Por ejemplo: «sillón de lectura de piel marrón, estilo nórdico» o «patinete eléctrico Xiaomi Pro 2».",
@@ -273,6 +282,10 @@ const es = {
     ebay: {
       description: "Mercado internacional con muchos vendedores en España. Buscamos solo artículos usados.",
       products: ["Electrónica", "Coleccionismo", "Recambios", "De todo"],
+    },
+    facebook: {
+      description: "Los anuncios de compraventa de Facebook, entre vecinos. Buscamos cerca de la ciudad que elijas.",
+      products: ["Muebles", "Hogar", "Infantil", "Motor", "De todo"],
     },
     cashconverters: {
       description: "Tiendas de segunda mano con venta online y garantía en sus productos.",

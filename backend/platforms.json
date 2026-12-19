@@ -1,5 +1,5 @@
 {
-  "_comment": "Plataformas de segunda mano. Tipos: 'apify' (scraper de Apify: Alter muestra sus anuncios), 'apify_standby' (scraper de Apify que funciona como API) y 'link' (solo se enlaza su búsqueda). 'categories' indica para qué productos se usa cada web ('general' = siempre); grupos: general, electronica, moda, hogar, deporte, libros_ocio, musica, infantil, motor, coleccionismo. 'priority' ordena los resultados (mayor = antes) y 'max_results' limita cuántos anuncios se piden en cada tanda: la búsqueda y cada «Ver más» (cada resultado de Apify cuesta dinero). 'vehicles' ('car', 'moto') hace que una web solo se consulte si el producto es ese vehículo, buscando por marca y modelo, 'skip_vehicles' hace lo contrario (una web general que no vende vehículos no se consulta para coches ni motos) y 'max_charge_usd' pone un tope de gasto a cada búsqueda en esa web. Aquí se aplican los acuerdos de patrocinio: sube 'priority', 'max_results' y marca 'sponsored' para la plataforma que pague por destacar.",
+  "_comment": "Plataformas de segunda mano. Tipos: 'apify' (scraper de Apify: Alter muestra sus anuncios), 'apify_standby' (scraper de Apify que funciona como API) y 'link' (solo se enlaza su búsqueda). 'categories' indica para qué productos se usa cada web ('general' = siempre); grupos: general, electronica, moda, hogar, deporte, libros_ocio, musica, infantil, motor, coleccionismo. 'priority' ordena los resultados (mayor = antes) y 'max_results' limita cuántos anuncios se piden en cada tanda: la búsqueda y cada «Ver más» (cada resultado de Apify cuesta dinero). 'vehicles' ('car', 'moto') hace que una web solo se consulte si el producto es ese vehículo, buscando por marca y modelo, 'skip_vehicles' hace lo contrario (una web general que no vende vehículos no se consulta para coches ni motos) 'max_charge_usd' pone un tope de gasto a cada búsqueda en esa web y 'needs_city' hace que una web que busca alrededor de una ciudad (Facebook Marketplace) solo se consulte si el usuario la elige (ver app/cities.py). Aquí se aplican los acuerdos de patrocinio: sube 'priority', 'max_results' y marca 'sponsored' para la plataforma que pague por destacar.",
   "platforms": {
     "wallapop": {
       "name": "Wallapop",
@@ -37,6 +37,17 @@
       "max_results": 10,
       "sponsored": false,
       "color": "#E53238"
+    },
+    "facebook": {
+      "name": "Facebook Marketplace",
+      "type": "apify",
+      "actor": "apify~facebook-marketplace-scraper",
+      "needs_city": true,
+      "priority": 30,
+      "max_results": 8,
+      "memory_mb": 1024,
+      "sponsored": false,
+      "color": "#0866FF"
     },
     "cochesnet": {
       "name": "Coches.net",

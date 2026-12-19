@@ -154,7 +154,9 @@ async def search_by_url(body: SearchByUrlRequest, request: Request) -> SearchRes
         _log_ai_failure(exc, url)
         profile, ai_used = ai.heuristic_page_profile(page, url, body.notes), False
     usage.record_search(request)
-    resp = await run_search(profile, source_image=page.image if page else None, ai_used=ai_used, source_url=url)
+    resp = await run_search(
+        profile, source_image=page.image if page else None, ai_used=ai_used, source_url=url, city=body.city
+    )
     insights.record(resp, "url", request, ai_used)
     return resp
 
@@ -171,7 +173,7 @@ async def search_by_text(body: SearchByTextRequest, request: Request) -> SearchR
         _log_ai_failure(exc, "una descripción")
         profile, ai_used = ai.heuristic_profile(description, None, None), False
     usage.record_search(request)
-    resp = await run_search(profile, ai_used=ai_used, max_price_eur=body.max_price_eur)
+    resp = await run_search(profile, ai_used=ai_used, max_price_eur=body.max_price_eur, city=body.city)
     insights.record(resp, "text", request, ai_used)
     return resp
 
@@ -182,6 +184,7 @@ async def search_by_image(
     image: UploadFile = File(...),
     description: str = Form("", max_length=1000),
     max_price_eur: float | None = Form(None, gt=0, le=MAX_PRICE_LIMIT_EUR),
+    city: str | None = Form(None, max_length=40),
 ) -> SearchResponse:
     if image.content_type not in ALLOWED_IMAGE_TYPES:
         raise HTTPException(415, "Formato de imagen no admitido. Usa JPG, PNG, WEBP o GIF.")
@@ -202,7 +205,7 @@ async def search_by_image(
             raise HTTPException(503, "Ahora mismo no podemos analizar fotos. Describe el objeto y vuelve a buscar.") from exc
         profile, ai_used = ai.heuristic_profile(description.strip(), None, None), False
     usage.record_search(request)
-    resp = await run_search(profile, ai_used=ai_used, max_price_eur=max_price_eur)
+    resp = await run_search(profile, ai_used=ai_used, max_price_eur=max_price_eur, city=city)
     insights.record(resp, "image", request, ai_used)
     return resp
 

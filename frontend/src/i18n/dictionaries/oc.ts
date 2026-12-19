@@ -161,6 +161,15 @@ const oc: Dictionary = {
     maxPriceLabel: "Prètz maximau en èuros",
     maxPricePlaceholder: "Prètz maximau en € (opcionau)",
     maxPriceSuffix: "€ coma maximum",
+    cityLabel: "Era tua vila",
+    cityNone: "Era tua vila (opcionau)",
+    cityHint: "Causís era tua vila e veiràs anoncis a prèp de tu en Wallapop, Milanuncios e Facebook Marketplace.",
+    cityNearHint: "Wallapop e Facebook Marketplace, a ues 50 km de {city}; Milanuncios, ena sua província. Es webs damb mandadís, en tota Espanha.",
+    citySearch: "Escriu era tua vila…",
+    cityClear: "Treir era vila",
+    cityNoResults: "Non auem aguesta vila. Prova damb era mès pròcha.",
+    cityWithoutFacebook: "sense Facebook",
+    cityNoFacebook: "Wallapop, a ues 50 km de {city}; Milanuncios, ena sua província. Facebook Marketplace encara non ei disponible aciu. Es webs damb mandadís, en tota Espanha.",
     textLabel: "Descriu çò que cèrques",
     textPlaceholder: "Descriu çò que cèrques: qué ei e, se ac sabes, marca, modèl, talha, color, materiaus…",
     textExample: "Per exemple: «cadièra de lectura de pèth marron, estil nordic» o «patinet electric Xiaomi Pro 2».",
@@ -265,6 +274,10 @@ const oc: Dictionary = {
     ebay: {
       description: "Mercat internacionau damb fòrça venedors en Espanha. Sonque cercam articles usats.",
       products: ["Electronica", "Colleccionisme", "Recambis", "De tot"],
+    },
+    facebook: {
+      description: "Es anoncis de crompa-venda de Facebook, entre vesins. Cercam a prèp dera vila que causisques.",
+      products: ["Mòbles", "Casa", "Mainatge", "Motor", "De tot"],
     },
     cashconverters: {
       description: "Botigues de segona man damb venda en linha e garantia enes sòns articles.",

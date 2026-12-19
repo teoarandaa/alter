@@ -56,6 +56,12 @@ export default function PrivacidadPage() {
       </p>
       <ul>
         <li>
+          Si eliges tu <strong>ciudad</strong>, la usamos solo para buscar anuncios cerca de ti en las webs que lo
+          permiten (Wallapop, Milanuncios, Facebook Marketplace, Coches.net y AutoScout24). Tu navegador la recuerda
+          para la próxima vez (almacenamiento local, no es una cookie): puedes borrarla en el buscador. No la guardamos
+          en nuestro servidor.
+        </li>
+        <li>
           Las fotos se procesan en el momento y <strong>no las guardamos</strong>. No subas fotos en las que aparezcan
           personas, documentos u otros datos personales: no los necesitamos.
         </li>
@@ -152,7 +158,7 @@ export default function PrivacidadPage() {
           </tr>
           <tr>
             <td>Apify Technologies s.r.o. (República Checa)</td>
-            <td>Busca en las webs de segunda mano los términos de tu búsqueda.</td>
+            <td>Busca en las webs de segunda mano los términos de tu búsqueda y, si la eliges, tu ciudad.</td>
           </tr>
           <tr>
             <td>Render Services, Inc. (EE. UU.)</td>

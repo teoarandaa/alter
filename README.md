@@ -23,11 +23,19 @@ frontend/   Web en Next.js 16 + TypeScript + Tailwind + Motion
    nuestra descarga, y si no, busca en otras tiendas (`web_search`); con foto o texto, solo si hay marca y modelo. Ese precio aproximado sale en la ficha con «≈» y la tienda, y solo sirve para calcular el ahorro: no
    descarta anuncios. Se desactiva con `ALTER_PRICE_SEARCH=0`.
 3. **Búsqueda** (`backend/app/platforms.py`): se lanzan los scrapers de Apify que encajan con el producto:
-   Wallapop, Milanuncios, Vinted y eBay siempre, y además Back Market, Refurbed y CeX si
-   es electrónica (CeX también para videojuegos y películas). Si el producto es un coche (no recambios, motos ni
+   Wallapop, Milanuncios, Vinted y eBay siempre (y Facebook Marketplace si el usuario elige su ciudad), y además
+   Back Market, Refurbed y CeX si es electrónica (CeX también para videojuegos y películas). Si el producto es un coche (no recambios, motos ni
    equipamiento), se buscan también Coches.net y AutoScout24, por marca y modelo porque no admiten texto libre.
    Vinted no se consulta para coches ni motos, porque no vende vehículos; las motos se buscan en Wallapop,
-   Milanuncios y eBay. Si la búsqueda más específica da pocos resultados, se prueba la siguiente más general.
+   Milanuncios, eBay y Facebook Marketplace. El usuario puede elegir su ciudad en el buscador (opcional, la
+   recuerda el navegador): Wallapop, Coches.net y AutoScout24 buscan entonces a unos 50 km
+   (`LOCAL_RADIUS_KM`), Milanuncios en su provincia y Facebook Marketplace alrededor de ella; eBay, Vinted y las
+   tiendas de reacondicionados, que envían, en toda España. Sin ciudad no se busca en Facebook, que solo enseña
+   anuncios alrededor de una. `backend/app/cities.py` guarda los datos de cada ciudad (coordenadas, código
+   postal, provincia de Milanuncios e identificador numérico de Facebook, porque con un nombre que no reconoce
+   busca en otra ciudad sin avisar). Están todas las capitales de provincia, Ceuta, Melilla y algunas ciudades grandes; las que Facebook
+   no tiene (sin identificador conocido) se pueden elegir, pero no se busca en Facebook. La lista del buscador,
+   que se filtra escribiendo, está en `frontend/src/lib/cities.ts`. Si la búsqueda más específica da pocos resultados, se prueba la siguiente más general.
    Con precio máximo, cada web busca solo hasta ese precio (`MAX_PRICE_FIELDS` y `MAX_PRICE_URL_PARAMS`; CeX no lo
    admite) y después se descartan los anuncios que lo pasan, antes de puntuarlos con Claude.
 4. **Comparación**: Claude puntúa cada anuncio (mismo producto / similar / descartado) y se calcula el ahorro.
@@ -110,7 +118,8 @@ Abre http://localhost:3000.
   Back Market 0,0025 $, Refurbed 0,00225 $ y CeX 0,001 $; con 8 resultados cada uno, una búsqueda de electrónica
   cuesta unos 0,05 $ más que una normal. `max_results` en `platforms.json` limita cuántos anuncios
   se piden por plataforma. Coches.net y AutoScout24 tienen además un tope de 0,05 $ por búsqueda
-  (`max_charge_usd`).
+  (`max_charge_usd`). Facebook Marketplace es el más caro: unos 0,005 $ por anuncio (0,04 $ por búsqueda con 8),
+  solo cuando el usuario elige ciudad.
 - **«Ver más»**: la web enseña los anuncios de 30 en 30 y solo vuelve a consultar los scrapers cuando no le quedan
   30 guardados. Salvo Refurbed, ninguno deja empezar en la página 2, así que cada tanda vuelve a pedir (y pagar)
   los anuncios anteriores: en un producto general, el primer «Ver más» cuesta unos 0,17 $ y el quinto unos 0,45 $
@@ -228,7 +237,7 @@ Además de las visitas, se envían estos eventos (se ven en *Events* dentro de U
 
 | Evento | Cuándo | Datos |
 | --- | --- | --- |
-| `busqueda` | Una búsqueda termina bien | modo (enlace/foto/texto), tienda (solo el dominio), producto, marca, categoría, resultados, iguales, mejor ahorro, si se conocía el precio nuevo, si se encontró en internet, si puso precio máximo (sí/no), si se usó IA |
+| `busqueda` | Una búsqueda termina bien | modo (enlace/foto/texto), tienda (solo el dominio), producto, marca, categoría, resultados, iguales, mejor ahorro, si se conocía el precio nuevo, si se encontró en internet, si puso precio máximo (sí/no), si eligió ciudad (sí/no, nunca cuál), si se usó IA |
 | `clic_fuente_precio` | Se abre la tienda de donde sale el precio nuevo aproximado | — |
 | `busqueda_error` | Una búsqueda falla | modo |
 | `clic_anuncio` | Se abre un anuncio | plataforma, posición, orden, precio, % de ahorro, igual/similar, patrocinado |
@@ -249,6 +258,7 @@ muestran en `/plataformas` y en las tarjetas de resultados; si falta el archivo,
 | `percentil.svg` | SVG de su web, pasado a su verde de marca (`#022F11`) porque el original es claro, para fondo oscuro |
 | `cashconverters.svg` | Logotipo de Cash Converters (web de Australia/Reino Unido) en el magenta de la web española |
 | `etsyvintage.svg` | Wikimedia Commons (dominio público) |
+| `facebook.svg` | Icono de Facebook de 2023 de Wikimedia Commons (sin los metadatos de Inkscape); el texto «Marketplace» lo añade `PlatformMark.tsx` |
 | `cochesnet.svg` | Logo que usa su propia web |
 | `autoscout24.svg` | Logo horizontal de Wikimedia Commons |
 | `secondbest.webp`, `iberlibro.png` | Imagen oficial de su web: estas marcas no publican el logo en SVG |

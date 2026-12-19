@@ -161,6 +161,15 @@ const fala: Dictionary = {
     maxPriceLabel: "Preciu máximu en eurus",
     maxPricePlaceholder: "Preciu máximu en € (opcional)",
     maxPriceSuffix: "€ como máximu",
+    cityLabel: "A tua ciudá",
+    cityNone: "A tua ciudá (opcional)",
+    cityHint: "Escolli a tua ciudá i verás anuncius cerca de ti en Wallapop, Milanuncios i Facebook Marketplace.",
+    cityNearHint: "Wallapop i Facebook Marketplace, a unus 50 km de {city}; Milanuncios, na sua provincia. As webs con enviu, en toa España.",
+    citySearch: "Escribi a tua ciudá…",
+    cityClear: "Quital a ciudá",
+    cityNoResults: "Nun temus esa ciudá. Proba con a mais cercana.",
+    cityWithoutFacebook: "sin Facebook",
+    cityNoFacebook: "Wallapop, a unus 50 km de {city}; Milanuncios, na sua provincia. Facebook Marketplace inda nun está disponibri aquí. As webs con enviu, en toa España.",
     textLabel: "Describi o que buscas",
     textPlaceholder: "Describi o que buscas: qué é i, si o sabis, marca, modelu, talla, colol, materialis…",
     textExample: "Por exemplu: «butaca de lel de peli marrón, estilu nórdicu» ou «patinete eléctricu Xiaomi Pro 2».",
@@ -265,6 +274,10 @@ const fala: Dictionary = {
     ebay: {
       description: "Mercau internacional con muitus vendedoris en España. Só buscamus artículus usaus.",
       products: ["Electrónica", "Coleccionismu", "Recambius", "De todu"],
+    },
+    facebook: {
+      description: "Os anuncius de compraventa de Facebook, entre vecinus. Buscamus cerca da ciudá que escollas.",
+      products: ["Mueblis", "Casa", "Nenus", "Motol", "De todu"],
     },
     cashconverters: {
       description: "Tendas de segunda mau con venda en línea i garantía nus seus produtus.",

@@ -8,6 +8,8 @@ import type { Dictionary } from "@/i18n/dictionaries/es";
 import { DEFAULT_LOCALE, type Locale } from "@/i18n/locales";
 import { shopDomain, track } from "@/lib/analytics";
 import { parseEur, searchByImage, searchByText, searchByUrl, SearchError, type SearchResponse } from "@/lib/api";
+import { CITIES, CITY_STORAGE_KEY } from "@/lib/cities";
+import CityPicker from "./CityPicker";
 import { APPLE_EASE } from "./Reveal";
 import Results from "./Results";
 import Segmented from "./Segmented";
@@ -101,6 +103,7 @@ export default function SearchPanel({
   const [description, setDescription] = useState("");
   const [textQuery, setTextQuery] = useState(initialText);
   const [maxPrice, setMaxPrice] = useState("");
+  const [city, setCity] = useState("");
   const [loading, setLoading] = useState(false);
   const [step, setStep] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -117,6 +120,27 @@ export default function SearchPanel({
   }, [loading, t.search.steps.length]);
 
   useEffect(() => () => abortRef.current?.abort(), []);
+
+  // La ciudad elegida en otra visita. Se lee al montar (no en el render) para no descuadrar la hidratación.
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(CITY_STORAGE_KEY);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage solo existe en el navegador
+      if (saved && CITIES.some((c) => c.key === saved)) setCity(saved);
+    } catch {
+      // Sin acceso a localStorage (modo privado estricto): se elige en cada visita.
+    }
+  }, []);
+
+  function chooseCity(value: string) {
+    setCity(value);
+    try {
+      if (value) localStorage.setItem(CITY_STORAGE_KEY, value);
+      else localStorage.removeItem(CITY_STORAGE_KEY);
+    } catch {
+      // Sin localStorage la ciudad vale solo para esta visita.
+    }
+  }
 
   useEffect(() => {
     if (result) resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -153,10 +177,10 @@ export default function SearchPanel({
       const price = parseEur(maxPrice) ?? undefined;
       const data =
         mode === "url"
-          ? await searchByUrl(url.trim(), notes.trim(), controller.signal)
+          ? await searchByUrl(url.trim(), notes.trim(), city, controller.signal)
           : mode === "image"
-            ? await searchByImage(file!, description.trim(), price, controller.signal)
-            : await searchByText(textQuery.trim(), price, controller.signal);
+            ? await searchByImage(file!, description.trim(), price, city, controller.signal)
+            : await searchByText(textQuery.trim(), price, city, controller.signal);
       setResult(data);
       setSearchCount((n) => n + 1);
       track("busqueda", {
@@ -172,6 +196,8 @@ export default function SearchPanel({
         precio_nuevo_conocido: data.product.new_price_eur != null,
         precio_nuevo_estimado: data.estimated_new_price != null,
         con_precio_maximo: data.max_price_eur != null,
+        // Solo si eligió ciudad, nunca cuál.
+        con_ciudad: city !== "",
         con_ia: data.ai_enabled,
       });
       setResultImage(mode === "image" ? preview : data.source_image);
@@ -340,6 +366,8 @@ export default function SearchPanel({
             </motion.div>
           )}
         </AnimatePresence>
+
+        <CityPicker t={t.search} value={city} onChange={chooseCity} fieldClass={field} />
 
         <button
           type="submit"

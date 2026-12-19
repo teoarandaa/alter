@@ -48,6 +48,13 @@ export const PLATFORM_SECTIONS: PlatformSection[] = [
         color: "#E53238",
       },
       {
+        key: "facebook",
+        inline: true,
+        name: "Facebook Marketplace",
+        url: "https://www.facebook.com/marketplace/",
+        color: "#0866FF",
+      },
+      {
         key: "cashconverters",
         name: "Cash Converters",
         url: "https://www.cashconverters.es",

@@ -162,6 +162,15 @@ const balear: Dictionary = {
     maxPriceLabel: "Preu màxim en euros",
     maxPricePlaceholder: "Preu màxim en € (opcional)",
     maxPriceSuffix: "€ com a màxim",
+    cityLabel: "Sa teva ciutat",
+    cityNone: "Sa teva ciutat (opcional)",
+    cityHint: "Tria sa teva ciutat i veuràs anuncis a prop teu a Wallapop, Milanuncios i Facebook Marketplace.",
+    cityNearHint: "Wallapop i Facebook Marketplace, a uns 50 km de {city}; Milanuncios, a sa seva província. Ses webs amb enviament, a tot Espanya.",
+    citySearch: "Escriu sa teva ciutat…",
+    cityClear: "Llevar sa ciutat",
+    cityNoResults: "No tenim aquesta ciutat. Prova amb sa més propera.",
+    cityWithoutFacebook: "sense Facebook",
+    cityNoFacebook: "Wallapop, a uns 50 km de {city}; Milanuncios, a sa seva província. Facebook Marketplace encara no està disponible aquí. Ses webs amb enviament, a tot Espanya.",
     textLabel: "Descriu què cerques",
     textPlaceholder: "Descriu què cerques: què és i, si ho saps, marca, model, talla, color, materials…",
     textExample: "Per exemple: «butaca de lectura de pell marró, estil nòrdic» o «patinet elèctric Xiaomi Pro 2».",
@@ -266,6 +275,10 @@ const balear: Dictionary = {
     ebay: {
       description: "Mercat internacional amb molts de venedors a Espanya. Només cercam articles usats.",
       products: ["Electrònica", "Col·leccionisme", "Recanvis", "De tot"],
+    },
+    facebook: {
+      description: "Es anuncis de compravenda de Facebook, entre veïnats. Cercam a prop de sa ciutat que triïs.",
+      products: ["Mobles", "Llar", "Infants", "Motor", "De tot"],
     },
     cashconverters: {
       description: "Botigues de segona mà amb venda per internet i garantia en es seus productes.",

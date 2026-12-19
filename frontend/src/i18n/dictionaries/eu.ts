@@ -158,6 +158,15 @@ const eu: Dictionary = {
     maxPriceLabel: "Gehieneko prezioa eurotan",
     maxPricePlaceholder: "Gehieneko prezioa eurotan (aukerakoa)",
     maxPriceSuffix: "€ gehienez",
+    cityLabel: "Zure hiria",
+    cityNone: "Zure hiria (aukerakoa)",
+    cityHint: "Aukeratu zure hiria eta zure inguruko iragarkiak ikusiko dituzu Wallapopen, Milanuncios-en eta Facebook Marketplacen.",
+    cityNearHint: "Wallapop eta Facebook Marketplace, {city} hiritik 50 bat km-ra; Milanuncios, bere probintzian. Bidalketa duten webak, Espainia osoan.",
+    citySearch: "Idatzi zure hiria…",
+    cityClear: "Kendu hiria",
+    cityNoResults: "Ez dugu hiri hori. Saiatu hurbilenarekin.",
+    cityWithoutFacebook: "Facebook gabe",
+    cityNoFacebook: "Wallapop, {city} hiritik 50 bat km-ra; Milanuncios, bere probintzian. Facebook Marketplace ez dago oraindik erabilgarri hemen. Bidalketa duten webak, Espainia osoan.",
     textLabel: "Deskribatu zer bilatzen duzun",
     textPlaceholder: "Deskribatu zer bilatzen duzun: zer den eta, jakinez gero, marka, modeloa, neurria, kolorea, materialak…",
     textExample: "Adibidez: «larruzko irakurketa-besaulki marroia, estilo nordikoa» edo «Xiaomi Pro 2 patinete elektrikoa».",
@@ -262,6 +271,10 @@ const eu: Dictionary = {
     ebay: {
       description: "Nazioarteko merkatua, Espainian saltzaile asko dituena. Erabilitako artikuluak bakarrik bilatzen ditugu.",
       products: ["Elektronika", "Bildumak", "Ordezko piezak", "Denetarik"],
+    },
+    facebook: {
+      description: "Facebooken salerosketa-iragarkiak, auzokideen artean. Aukeratzen duzun hiriaren inguruan bilatzen dugu.",
+      products: ["Altzariak", "Etxea", "Haurrak", "Motorra", "Denetarik"],
     },
     cashconverters: {
       description: "Bigarren eskuko dendak, online salmenta eta produktuetan bermea dutenak.",

@@ -17,6 +17,7 @@ SEARCH_URLS = {
     "milanuncios": "https://www.milanuncios.com/anuncios/?s={q}",
     "vinted": "https://www.vinted.es/catalog?search_text={q}",
     "ebay": "https://www.ebay.es/sch/i.html?_nkw={q}&LH_ItemCondition=3000",
+    "facebook": "https://www.facebook.com/marketplace/search/?query={q}",
     "backmarket": "https://www.backmarket.es/es-es/search?q={q}",
     "refurbed": "https://www.refurbed.es/search/?query={q}",
     "cex": "https://es.webuy.com/search?stext={q}",

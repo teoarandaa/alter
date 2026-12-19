@@ -158,6 +158,15 @@ const va: Dictionary = {
     maxPriceLabel: "Preu màxim en euros",
     maxPricePlaceholder: "Preu màxim en € (opcional)",
     maxPriceSuffix: "€ com a màxim",
+    cityLabel: "La teua ciutat",
+    cityNone: "La teua ciutat (opcional)",
+    cityHint: "Tria la teua ciutat i voràs anuncis prop de tu en Wallapop, Milanuncios i Facebook Marketplace.",
+    cityNearHint: "Wallapop i Facebook Marketplace, a uns 50 km de {city}; Milanuncios, en la seua província. Les webs amb enviament, en tota Espanya.",
+    citySearch: "Escriu la teua ciutat…",
+    cityClear: "Lleva la ciutat",
+    cityNoResults: "No tenim eixa ciutat. Prova amb la més pròxima.",
+    cityWithoutFacebook: "sense Facebook",
+    cityNoFacebook: "Wallapop, a uns 50 km de {city}; Milanuncios, en la seua província. Facebook Marketplace encara no està disponible ací. Les webs amb enviament, en tota Espanya.",
     textLabel: "Descriu el que busques",
     textPlaceholder: "Descriu el que busques: què és i, si ho saps, marca, model, talla, color, materials…",
     textExample: "Per exemple: «butaca de lectura de pell marró, estil nòrdic» o «patinet elèctric Xiaomi Pro 2».",
@@ -262,6 +271,10 @@ const va: Dictionary = {
     ebay: {
       description: "Mercat internacional amb molts venedors a Espanya. Només busquem articles usats.",
       products: ["Electrònica", "Col·leccionisme", "Recanvis", "De tot"],
+    },
+    facebook: {
+      description: "Els anuncis de compravenda de Facebook, entre veïns. Busquem prop de la ciutat que tries.",
+      products: ["Mobles", "Llar", "Infantil", "Motor", "De tot"],
     },
     cashconverters: {
       description: "Botigues de segona mà amb venda en línia i garantia en els seus productes.",

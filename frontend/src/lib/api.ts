@@ -116,11 +116,16 @@ function networkError(): Error {
   return new SearchError(0);
 }
 
-export async function searchByUrl(url: string, notes?: string, signal?: AbortSignal): Promise<SearchResponse> {
+export async function searchByUrl(
+  url: string,
+  notes?: string,
+  city?: string,
+  signal?: AbortSignal,
+): Promise<SearchResponse> {
   const res = await fetch(`${API_URL}/api/search/url`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ url, notes: notes || null }),
+    body: JSON.stringify({ url, notes: notes || null, city: city || null }),
     signal,
   }).catch((e) => {
     if (e?.name === "AbortError") throw e;
@@ -129,11 +134,16 @@ export async function searchByUrl(url: string, notes?: string, signal?: AbortSig
   return handle(res);
 }
 
-export async function searchByText(description: string, maxPrice?: number, signal?: AbortSignal): Promise<SearchResponse> {
+export async function searchByText(
+  description: string,
+  maxPrice?: number,
+  city?: string,
+  signal?: AbortSignal,
+): Promise<SearchResponse> {
   const res = await fetch(`${API_URL}/api/search/text`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ description, max_price_eur: maxPrice && maxPrice > 0 ? maxPrice : null }),
+    body: JSON.stringify({ description, max_price_eur: maxPrice && maxPrice > 0 ? maxPrice : null, city: city || null }),
     signal,
   }).catch((e) => {
     if (e?.name === "AbortError") throw e;
@@ -146,12 +156,14 @@ export async function searchByImage(
   image: File,
   description: string,
   maxPrice?: number,
+  city?: string,
   signal?: AbortSignal,
 ): Promise<SearchResponse> {
   const form = new FormData();
   form.append("image", image);
   form.append("description", description);
   if (maxPrice && maxPrice > 0) form.append("max_price_eur", String(maxPrice));
+  if (city) form.append("city", city);
   const res = await fetch(`${API_URL}/api/search/image`, { method: "POST", body: form, signal }).catch((e) => {
     if (e?.name === "AbortError") throw e;
     throw networkError();
@@ -181,6 +193,7 @@ export const PLATFORM_COLORS: Record<string, string> = {
   milanuncios: "#F15A24",
   vinted: "#09B1BA",
   ebay: "#E53238",
+  facebook: "#0866FF",
   backmarket: "#000000",
   refurbed: "#1A1A1A",
   cex: "#E3001B",
@@ -196,6 +209,7 @@ export const PLATFORM_NAMES: Record<string, string> = {
   milanuncios: "Milanuncios",
   vinted: "Vinted",
   ebay: "eBay",
+  facebook: "Facebook Marketplace",
   backmarket: "Back Market",
   refurbed: "Refurbed",
   cex: "CeX",

@@ -103,6 +103,18 @@ Vehículos: `vehicle_kind()` en `platforms.py` distingue coche / moto / otra cos
 `skip_vehicles` excluye una web general de los vehículos (Vinted) y `max_charge_usd` pone un tope de gasto por
 búsqueda.
 
+Ciudad del usuario (opcional; campo `city` de las tres búsquedas, viaja en el cursor de «Ver más»): es una clave de
+`app/cities.py`. Wallapop, Milanuncios (provincia), Coches.net y AutoScout24 buscan alrededor de ella
+(`with_location`, `LOCATION_INPUTS` y `LOCATION_URL_PARAMS` en `platforms.py`, como el precio máximo); eBay,
+Vinted y las tiendas de reacondicionados (`NATIONWIDE`) se buscan en toda España. Facebook Marketplace
+(`needs_city` en `platforms.json`) solo se consulta con ciudad, por el identificador numérico que guarda
+`cities.py`: nunca poner en la URL algo que escriba el usuario, y comprobar con el scraper cada ciudad nueva (con
+un nombre que no conoce, Facebook busca en otra ciudad sin avisar). Las capitales sin identificador conocido llevan
+`None`: se pueden elegir, pero no se busca en Facebook y el buscador lo avisa. El selector
+(`components/CityPicker.tsx`) es un combobox que filtra por texto sin tener en cuenta las tildes; su lista está en
+`frontend/src/lib/cities.ts` (un test comprueba que coincide con el backend). La ciudad se recuerda en
+`localStorage`; a la analítica solo va si hay ciudad, nunca cuál.
+
 ### Frontend (Next.js App Router, `frontend/src/`)
 
 - **Idiomas**: todas las páginas cuelgan de `app/[lang]/`. `proxy.ts` reescribe las URL sin prefijo a `/es/…` y

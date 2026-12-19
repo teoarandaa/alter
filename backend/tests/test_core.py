@@ -277,7 +277,7 @@ def test_scrapers_chosen_by_product_group():
     platforms = load_platforms()
     def scrapers(group):
         return {p.key for p in platforms.values() if p.searchable and p.applies_to(group)}
-    general = {"wallapop", "milanuncios", "vinted", "ebay"}
+    general = {"wallapop", "milanuncios", "vinted", "ebay", "facebook"}
     assert scrapers("general") == general
     assert scrapers("moda") == general
     assert scrapers("electronica") == general | {"backmarket", "refurbed", "cex"}
@@ -457,14 +457,14 @@ def test_vehicle_scrapers_only_for_vehicles():
     def scrapers(profile):
         return {p.key for p in platforms.values() if p.searchable and p.applies_to_profile(profile)}
 
-    general = {"wallapop", "milanuncios", "vinted", "ebay"}
+    general = {"wallapop", "milanuncios", "vinted", "ebay", "facebook"}
     car = _vehicle("SEAT León", brand="SEAT", model="León")
     moto = _vehicle("Kawasaki Z900", category="motos", brand="Kawasaki", model="Z900")
     tyres = _vehicle("Neumáticos de invierno", category="neumáticos")
     # Vinted no vende vehículos: fuera para coches y motos, pero sí para recambios y equipamiento.
-    assert scrapers(car) == {"wallapop", "milanuncios", "ebay", "cochesnet", "autoscout24"}
-    # El actor de AutoScout24 solo entiende coches: las motos van a Wallapop, Milanuncios y eBay.
-    assert scrapers(moto) == {"wallapop", "milanuncios", "ebay"}
+    assert scrapers(car) == {"wallapop", "milanuncios", "ebay", "facebook", "cochesnet", "autoscout24"}
+    # El actor de AutoScout24 solo entiende coches: las motos van a Wallapop, Milanuncios, eBay y Facebook.
+    assert scrapers(moto) == {"wallapop", "milanuncios", "ebay", "facebook"}
     assert scrapers(tyres) == general
     assert platforms["cochesnet"].uses_profile and not platforms["wallapop"].uses_profile
 
@@ -674,11 +674,14 @@ def test_max_price_reaches_each_scraper():
     vinted_input, _ = ADAPTERS["vinted"]
     vinted = with_max_price("vinted", vinted_input("silla nórdica", 20), 80)
     assert vinted["startUrls"][0]["url"].endswith("search_text=silla+n%C3%B3rdica&price_to=80&currency=EUR")
+    facebook = with_max_price("facebook", {"startUrls": [{"url": "https://www.facebook.com/marketplace/1/search/?query=silla"}]}, 80)
+    assert facebook["startUrls"][0]["url"].endswith("?query=silla&maxPrice=80")
     autoscout = with_max_price("autoscout24", {"startUrls": ["https://www.autoscout24.es/lst/seat/ibiza?atype=C"]}, 9000)
     assert autoscout["startUrls"] == ["https://www.autoscout24.es/lst/seat/ibiza?atype=C&priceto=9000"]
 
     for key in ("cex",):
         build_input, _ = ADAPTERS[key]
+        assert build_input is not None
         payload = build_input("iphone 13", 10)
         assert with_max_price(key, payload, 300) == payload
     # Toda web con scraper está en una de las tres listas: si se añade una, hay que decidir qué hacer con el precio.
@@ -699,7 +702,7 @@ def test_search_respects_max_price(monkeypatch):
 
     calls = []
 
-    async def fake_apify(platform, query, client, profile=None, offset=0, page=None, max_price=None):
+    async def fake_apify(platform, query, client, profile=None, offset=0, page=None, max_price=None, city=None):
         calls.append((query, max_price))
         prices = [50, 200, 300] if query == "silla nordica" else [60, 70]
         return Batch([item(f"{query}-{n}", price) for n, price in enumerate(prices)], offset=len(prices))
@@ -899,3 +902,157 @@ def test_find_new_price_opens_store_page_first(monkeypatch):
     assert url in calls[0]["messages"][0]["content"]
     # Sin enlace ni marca y modelo, no se busca (ni se llama a Claude).
     assert asyncio.run(ai.find_new_price(profile)) is None and len(calls) == 1
+
+
+def test_facebook_needs_a_known_city(monkeypatch):
+    """Facebook Marketplace busca alrededor de la ciudad elegida, por su identificador; sin ciudad no se consulta."""
+    import json
+
+    import httpx
+
+    from app import platforms as plat
+    from app.cities import CITIES, facebook_city_id
+    from app.search import _wanted
+
+    assert facebook_city_id("sevilla") == "111812165504902"
+    # Solo claves de la lista: nada que el usuario escriba llega a la URL de Facebook.
+    assert facebook_city_id(None) is None and facebook_city_id("") is None
+    assert facebook_city_id("../../evil") is None and facebook_city_id("Sevilla") is None
+    assert all(c.facebook_id is None or c.facebook_id.isdigit() for c in CITIES.values())
+    # Ciudad que se puede elegir pero que Facebook no tiene (sin identificador): no se busca en Facebook.
+    assert "soria" in CITIES and facebook_city_id("soria") is None
+
+    platforms = load_platforms()
+    fb = platforms["facebook"]
+    profile = ProductProfile(name="Silla", category="muebles", search_queries=["silla"])
+    assert fb.needs_city and fb.memory_mb
+    assert _wanted(fb, profile, "madrid") and not _wanted(fb, profile, None) and not _wanted(fb, profile, "atlantis")
+    assert not _wanted(fb, profile, "soria")
+    assert _wanted(platforms["wallapop"], profile, None)
+
+    calls = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        payload = json.loads(request.content)
+        calls.append((request.url, payload))
+        return httpx.Response(200, json=[])
+
+    async def run(city, max_price=None):
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            return await plat.search_apify(fb, "silla nórdica", client, profile, max_price=max_price, city=city)
+
+    assert asyncio.run(run(None)).exhausted and not calls  # sin ciudad, ni se llama a Apify
+    assert asyncio.run(run("soria")).exhausted and not calls  # ni con una ciudad que Facebook no tiene
+    asyncio.run(run("valencia", max_price=59.9))
+    url, payload = calls[-1]
+    assert "memory=1024" in str(url)
+    assert payload["startUrls"] == [{
+        "url": "https://www.facebook.com/marketplace/271963079548530/search/?query=silla+n%C3%B3rdica&maxPrice=60"
+    }]
+    assert payload["resultsLimit"] == fb.max_results and payload["includeListingDetails"] is False
+
+
+def test_normalize_facebook():
+    def item(**extra):
+        return {
+            "id": "123", "listingUrl": "https://www.facebook.com/marketplace/item/123",
+            "marketplace_listing_title": "Silla nórdica",
+            "listing_price": {"amount": "45.00", "formatted_amount": "45 €"},
+            "primary_listing_photo": {"photo_image_url": "https://scontent.xx.fbcdn.net/silla.jpg"},
+            "location": {"reverse_geocode": {"city": "Getafe", "state": "MD"}},
+            "marketplace_listing_seller": {"name": "Nombre Apellido"},
+            "is_sold": False, "is_pending": False, **extra,
+        }
+
+    items = [
+        item(),
+        item(id="sold", is_sold=True),
+        item(id="pending", is_pending=True),
+        item(id="usd", listing_price={"amount": "215.00", "formatted_amount": "$215"}),
+        item(id="free", listing_price={"amount": "0.00", "formatted_amount": "GRATIS"}),
+    ]
+    listings = normalize_items("facebook", items, 10)
+    assert [l.id for l in listings] == ["facebook-123", "facebook-free"]
+    assert listings[1].price_eur is None  # sin precio, como los demás anuncios gratis
+    fb = listings[0]
+    assert fb.title == "Silla nórdica" and fb.price_eur == 45 and fb.location == "Getafe"
+    assert fb.url == "https://www.facebook.com/marketplace/item/123"
+    assert fb.image == "https://scontent.xx.fbcdn.net/silla.jpg"
+    assert "Apellido" not in fb.model_dump_json()  # el vendedor no se guarda
+
+
+def test_cursor_keeps_city(monkeypatch):
+    """La ciudad viaja en el cursor: «Ver más» sigue buscando en Facebook alrededor de ella."""
+    import dataclasses
+
+    from fastapi.testclient import TestClient
+
+    from app import config, cursor, main, search
+
+    no_keys = dataclasses.replace(config.Settings(anthropic_api_key=None, apify_token=None), max_load_more=3)
+    for module in (config, ai, search, main, cursor):
+        monkeypatch.setattr(module, "settings", no_keys, raising=False)
+    client = TestClient(main.app)
+
+    without = client.post("/api/search/text", json={"description": "Silla nórdica de madera"}).json()
+    assert "facebook" not in {l["platform"] for l in without["listings"]}
+
+    body = client.post("/api/search/text", json={"description": "Silla nórdica de madera", "city": "bilbao"}).json()
+    assert "facebook" in {l["platform"] for l in body["listings"]}
+    assert cursor.decode(body["next_cursor"])["city"] == "bilbao"
+    unknown = client.post("/api/search/text", json={"description": "Silla nórdica de madera", "city": "atlantis"})
+    assert unknown.status_code == 200 and "facebook" not in {l["platform"] for l in unknown.json()["listings"]}
+    no_facebook = client.post("/api/search/text", json={"description": "Silla nórdica de madera", "city": "soria"})
+    assert no_facebook.status_code == 200 and "facebook" not in {l["platform"] for l in no_facebook.json()["listings"]}
+    assert no_facebook.json()["listings"], "las demás webs se buscan igual"
+    assert client.post("/api/search/text", json={"description": "Silla", "city": "x" * 41}).status_code == 422
+
+
+def test_frontend_cities_match_backend():
+    """El selector de ciudad del frontend ofrece las mismas ciudades que el backend, y marca igual las que no tienen
+    Facebook Marketplace (para avisar al usuario)."""
+    import re
+    from pathlib import Path
+
+    from app.cities import CITIES
+
+    source = Path(__file__).resolve().parents[2] / "frontend" / "src" / "lib" / "cities.ts"
+    if not source.exists():  # el backend se puede desplegar sin el frontend al lado
+        pytest.skip("No está el frontend")
+    entries = re.findall(r'\{ key: "([^"]+)", name: "[^"]+"(, facebook: false)? \}',
+                         source.read_text(encoding="utf-8"))
+    assert entries and sorted(key for key, _ in entries) == sorted(CITIES)
+    without = {key for key, flag in entries if flag}
+    assert without == {key for key, city in CITIES.items() if city.facebook_id is None}
+
+
+def test_city_reaches_local_platforms():
+    """Con ciudad, las webs de anuncios entre particulares buscan alrededor de ella, cada una a su manera; las que
+    envían a toda España se buscan igual. Sin ciudad (o con una que no está en la lista), nada cambia."""
+    import re
+
+    from app.cities import CITIES, LOCAL_RADIUS_KM
+    from app.platforms import ADAPTERS, CITY_INPUTS, LOCATION_INPUTS, LOCATION_URL_PARAMS, NATIONWIDE, with_location
+
+    assert with_location("wallapop", {"keyword": "silla"}, None) == {"keyword": "silla"}
+    assert with_location("wallapop", {"keyword": "silla"}, "atlantis") == {"keyword": "silla"}
+    assert with_location("wallapop", {"keyword": "silla"}, "sevilla") == {
+        "keyword": "silla", "latitude": "37.3891", "longitude": "-5.9845", "distance_in_km": LOCAL_RADIUS_KM,
+    }
+    assert with_location("milanuncios", {}, "bilbao") == {"province": "vizcaya"}
+    # Una ciudad sin Facebook busca igual alrededor de ella en las demás webs.
+    assert with_location("milanuncios", {}, "soria") == {"province": "soria"}
+    assert with_location("cochesnet", {"make": "Seat"}, "madrid") == {
+        "make": "Seat", "postalCode": "28013", "radiusKm": LOCAL_RADIUS_KM,
+    }
+    autoscout = with_location("autoscout24", {"startUrls": ["https://www.autoscout24.es/lst/seat/ibiza?atype=C"]}, "vigo")
+    assert autoscout["startUrls"] == [f"https://www.autoscout24.es/lst/seat/ibiza?atype=C&zip=36201&zipr={LOCAL_RADIUS_KM}"]
+    for key in NATIONWIDE:
+        assert with_location(key, {"q": "x"}, "madrid") == {"q": "x"}
+    # Toda web con scraper está decidida: busca por ciudad o en toda España.
+    assert set(ADAPTERS) == set(LOCATION_INPUTS) | set(LOCATION_URL_PARAMS) | set(CITY_INPUTS) | NATIONWIDE
+
+    for key, city in CITIES.items():
+        assert re.fullmatch(r"\d{5}", city.postal_code), key
+        assert re.fullmatch(r"[a-z_]+", city.province), key
+        assert 27 < city.lat < 44 and -19 < city.lon < 5, key  # en España, Canarias incluidas

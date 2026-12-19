@@ -42,6 +42,8 @@ class ProductProfile(BaseModel):
 class SearchByUrlRequest(BaseModel):
     url: HttpUrl
     notes: str | None = Field(default=None, max_length=1000)
+    # Ciudad del usuario (clave de cities.py) para Facebook Marketplace. Si no está en la lista, no se usa.
+    city: str | None = Field(default=None, max_length=40)
 
 
 # Tope del precio máximo que se admite (de sobra para un coche); también evita valores como «inf».
@@ -54,6 +56,8 @@ class SearchByTextRequest(BaseModel):
     description: str = Field(min_length=3, max_length=1000)
     # Lo más que el usuario quiere gastar: se descartan los anuncios más caros.
     max_price_eur: float | None = Field(default=None, gt=0, le=MAX_PRICE_LIMIT_EUR)
+    # Ciudad del usuario (clave de cities.py) para Facebook Marketplace. Si no está en la lista, no se usa.
+    city: str | None = Field(default=None, max_length=40)
 
 
 class Listing(BaseModel):

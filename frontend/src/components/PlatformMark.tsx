@@ -1,5 +1,5 @@
 /** Texto que acompaña al logo cuando el logo no lo dice todo. */
-const SUFFIX: Record<string, string> = { etsyvintage: "vintage" };
+const SUFFIX: Record<string, string> = { etsyvintage: "vintage", facebook: "Marketplace" };
 
 // Alto fijo y ancho máximo: los logos alargados se limitan por el ancho y los compactos por el alto,
 // así todos tienen un peso visual parecido.

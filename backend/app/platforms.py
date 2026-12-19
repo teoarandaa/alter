@@ -17,6 +17,7 @@ import httpx
 
 from .config import settings
 from .product_page import parse_price
+from .cities import LOCAL_RADIUS_KM, City, facebook_city_id, get_city
 from .schemas import Listing, PlatformLink, ProductProfile
 
 log = logging.getLogger("alter.platforms")
@@ -44,6 +45,8 @@ class Platform:
     skip_vehicles: bool = False
     # Tope de gasto por búsqueda en los actores que cobran por resultado (dólares).
     max_charge_usd: float | None = None
+    # Webs que buscan alrededor de una ciudad (Facebook Marketplace): solo se consultan si el usuario la elige.
+    needs_city: bool = False
 
     @property
     def searchable(self) -> bool:
@@ -88,6 +91,7 @@ def load_platforms() -> dict[str, Platform]:
             vehicles=tuple(cfg.get("vehicles", [])),
             skip_vehicles=bool(cfg.get("skip_vehicles", False)),
             max_charge_usd=cfg.get("max_charge_usd"),
+            needs_city=bool(cfg.get("needs_city", False)),
         )
     return platforms
 
@@ -178,6 +182,16 @@ def _input_ebay(query: str, limit: int) -> dict:
 
 def _input_backmarket(query: str, limit: int) -> dict:
     return {"searchText": query, "country": "es", "maxItems": limit}
+
+
+def _input_facebook(query: str, limit: int, city_id: str) -> dict:
+    # La ciudad va por su identificador numérico (cities.py): con un nombre que Facebook no reconoce, busca en
+    # otra ciudad sin avisar. Los detalles de cada anuncio (estado, descripción) duplican el precio: no se piden.
+    return {
+        "startUrls": [{"url": f"https://www.facebook.com/marketplace/{city_id}/search/?query={quote_plus(query)}"}],
+        "resultsLimit": limit,
+        "includeListingDetails": False,
+    }
 
 
 def _input_cex(query: str, limit: int) -> dict:
@@ -324,6 +338,28 @@ def _norm_wallapop(item: dict) -> Listing | None:
         url=item.get("url") or "",
         image=_image(item.get("image") or item.get("images")),
         location=", ".join(filter(None, [loc.get("city"), loc.get("region")])) or None,
+    )
+
+
+def _norm_facebook(item: dict) -> Listing | None:
+    # Fuera lo vendido o reservado. Los datos del vendedor (nombre, perfil) no se leen.
+    if item.get("is_sold") or item.get("is_pending") or item.get("is_hidden"):
+        return None
+    price = item.get("listing_price") or {}
+    amount = price.get("formatted_amount") or ""
+    # Algún vendedor pone el precio en otra moneda («$215»): no se puede comparar. «Gratis» no lleva cifra.
+    if any(c.isdigit() for c in amount) and "€" not in amount and "EUR" not in amount:
+        return None
+    photo = item.get("primary_listing_photo") or {}
+    city = ((item.get("location") or {}).get("reverse_geocode") or {}).get("city")
+    return Listing(
+        id=f"facebook-{item.get('id')}",
+        platform="facebook",
+        title=item.get("marketplace_listing_title") or item.get("custom_title") or "",
+        price_eur=parse_price(price.get("amount")),
+        url=item.get("listingUrl") or "",
+        image=_image(photo.get("photo_image_url") or (photo.get("image") or {}).get("uri")),
+        location=city or None,
     )
 
 
@@ -513,6 +549,13 @@ ADAPTERS: dict[str, tuple[Callable[[str, int], dict] | None, Callable[[dict], Li
     # Las de vehículos arman su búsqueda con la ficha del producto (PROFILE_INPUTS).
     "cochesnet": (None, _norm_cochesnet),
     "autoscout24": (None, _norm_autoscout24),
+    # Facebook busca alrededor de la ciudad que elige el usuario (CITY_INPUTS).
+    "facebook": (None, _norm_facebook),
+}
+
+# Webs cuya búsqueda necesita la ciudad del usuario (su identificador de Facebook, de cities.py).
+CITY_INPUTS: dict[str, Callable[[str, int, str], dict]] = {
+    "facebook": _input_facebook,
 }
 
 # Webs cuya búsqueda se arma con la ficha del producto. Devuelven None si no hay con qué buscar.
@@ -535,6 +578,7 @@ MAX_PRICE_FIELDS = {
 MAX_PRICE_URL_PARAMS = {
     "vinted": "price_to={price}&currency=EUR",
     "autoscout24": "priceto={price}",
+    "facebook": "maxPrice={price}",
 }
 
 
@@ -547,13 +591,44 @@ def with_max_price(platform_key: str, payload: dict, max_price: float | None) ->
     if field := MAX_PRICE_FIELDS.get(platform_key):
         return {**payload, field: price}
     if param := MAX_PRICE_URL_PARAMS.get(platform_key):
-        extra = param.format(price=price)
+        return _with_url_params(payload, param.format(price=price))
+    return payload
 
-        def add(url: str) -> str:
-            return f"{url}{'&' if '?' in url else '?'}{extra}"
 
-        urls = [{**u, "url": add(u["url"])} if isinstance(u, dict) else add(u) for u in payload.get("startUrls", [])]
-        return {**payload, "startUrls": urls}
+def _with_url_params(payload: dict, extra: str) -> dict:
+    """La entrada de un actor que busca por URL, con `extra` añadido a cada URL de búsqueda."""
+
+    def add(url: str) -> str:
+        return f"{url}{'&' if '?' in url else '?'}{extra}"
+
+    urls = [{**u, "url": add(u["url"])} if isinstance(u, dict) else add(u) for u in payload.get("startUrls", [])]
+    return {**payload, "startUrls": urls}
+
+
+# Ciudad del usuario (cities.py). Las webs de anuncios entre particulares buscan alrededor de ella: cada una la
+# recibe a su manera, como el precio máximo. Facebook la lleva en la URL desde el principio (CITY_INPUTS).
+LOCATION_INPUTS: dict[str, Callable[[City], dict]] = {
+    # Sin coordenadas, el scraper de Wallapop busca en toda España centrado en Madrid.
+    "wallapop": lambda c: {"latitude": str(c.lat), "longitude": str(c.lon), "distance_in_km": LOCAL_RADIUS_KM},
+    "milanuncios": lambda c: {"province": c.province},  # solo admite la provincia entera
+    "cochesnet": lambda c: {"postalCode": c.postal_code, "radiusKm": LOCAL_RADIUS_KM},
+}
+LOCATION_URL_PARAMS = {
+    "autoscout24": "zip={postal_code}&zipr={radius}",
+}
+# Webs que envían a toda España (o no admiten ubicación): con ciudad se buscan igual.
+NATIONWIDE = {"vinted", "ebay", "backmarket", "refurbed", "cex"}
+
+
+def with_location(platform_key: str, payload: dict, city_key: str | None) -> dict:
+    """La entrada del actor buscando alrededor de la ciudad del usuario, si la eligió y la web lo admite."""
+    city = get_city(city_key)
+    if city is None:
+        return payload
+    if build := LOCATION_INPUTS.get(platform_key):
+        return {**payload, **build(city)}
+    if param := LOCATION_URL_PARAMS.get(platform_key):
+        return _with_url_params(payload, param.format(postal_code=city.postal_code, radius=LOCAL_RADIUS_KM))
     return payload
 
 
@@ -624,9 +699,11 @@ async def search_apify(
     offset: int = 0,
     page: int | None = None,
     max_price: float | None = None,
+    city: str | None = None,
 ) -> Batch:
     """Pide a Apify la tanda de anuncios que empieza en `offset` (o en `page`, si la web pagina sola).
-    Con precio máximo, cada tanda se pide con él: así el orden de la web, y con él `offset`, es el mismo en todas."""
+    Con precio máximo, cada tanda se pide con él: así el orden de la web, y con él `offset`, es el mismo en todas.
+    `city` es la ciudad que eligió el usuario (clave de cities.py): las webs que lo admiten buscan alrededor de ella."""
     build_input, _ = ADAPTERS[platform.key]
     native = platform.key in NATIVE_PAGING
     skip = 0 if native else offset
@@ -637,12 +714,18 @@ async def search_apify(
         payload = await PROFILE_INPUTS[platform.key](profile, want, client)
         if payload is None:
             return Batch([], exhausted=True)  # sin marca no hay búsqueda posible
+    elif platform.key in CITY_INPUTS:
+        city_id = facebook_city_id(city)
+        if city_id is None:
+            return Batch([], exhausted=True)  # sin ciudad no se sabe dónde buscar
+        payload = CITY_INPUTS[platform.key](query, want, city_id)
     else:
         assert build_input is not None
         payload = build_input(query, want)
     if native and page:
         payload["page"] = page
     payload = with_max_price(platform.key, payload, max_price)
+    payload = with_location(platform.key, payload, city)
     headers = {"Authorization": f"Bearer {settings.apify_token}"}
     next_page: int | None = None
     has_more = False

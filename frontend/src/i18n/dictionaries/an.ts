@@ -161,6 +161,15 @@ const an: Dictionary = {
     maxPriceLabel: "Precio maximo en euros",
     maxPricePlaceholder: "Precio maximo en € (opcional)",
     maxPriceSuffix: "€ como maximo",
+    cityLabel: "A tuya ciudat",
+    cityNone: "A tuya ciudat (opcional)",
+    cityHint: "Triya a tuya ciudat y veyerás anuncios cerca de tu en Wallapop, Milanuncios y Facebook Marketplace.",
+    cityNearHint: "Wallapop y Facebook Marketplace, a unos 50 km de {city}; Milanuncios, en a suya provincia. As webs con ninvío, en toda España.",
+    citySearch: "Escribe a tuya ciudat…",
+    cityClear: "Quitar a ciudat",
+    cityNoResults: "No tenemos ixa ciudat. Preba con a mas cercana.",
+    cityWithoutFacebook: "sin Facebook",
+    cityNoFacebook: "Wallapop, a unos 50 km de {city}; Milanuncios, en a suya provincia. Facebook Marketplace encara no ye disponible aquí. As webs con ninvío, en toda España.",
     textLabel: "Describe o que buscas",
     textPlaceholder: "Describe o que buscas: qué ye y, si lo sabes, marca, modelo, talla, color, materials…",
     textExample: "Per eixemplo: «butaca de leyer de piel marrón, estilo nordico» u «patinete electrico Xiaomi Pro 2».",
@@ -265,6 +274,10 @@ const an: Dictionary = {
     ebay: {
       description: "Mercau internacional con muitos venedors en España. Nomás buscamos articlos usaus.",
       products: ["Electronica", "Coleccionismo", "Recambios", "De tot"],
+    },
+    facebook: {
+      description: "Os anuncios de compravenda de Facebook, entre vecinos. Buscamos cerca d'a ciudat que triyes.",
+      products: ["Mobles", "Casa", "Ninons", "Motor", "De tot"],
     },
     cashconverters: {
       description: "Botigas de segunda man con venda en linia y garantía en os suyos productos.",

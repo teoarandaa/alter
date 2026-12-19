@@ -161,6 +161,15 @@ const ast: Dictionary = {
     maxPriceLabel: "Preciu máximu n'euros",
     maxPricePlaceholder: "Preciu máximu en € (opcional)",
     maxPriceSuffix: "€ como muncho",
+    cityLabel: "La to ciudá",
+    cityNone: "La to ciudá (opcional)",
+    cityHint: "Escueyi la to ciudá y vas ver anuncios cerca de ti en Wallapop, Milanuncios y Facebook Marketplace.",
+    cityNearHint: "Wallapop y Facebook Marketplace, a unos 50 km de {city}; Milanuncios, na so provincia. Les webs con unviu, en toa España.",
+    citySearch: "Escribi la to ciudá…",
+    cityClear: "Quitar la ciudá",
+    cityNoResults: "Nun tenemos esa ciudá. Prueba cola más cercana.",
+    cityWithoutFacebook: "ensin Facebook",
+    cityNoFacebook: "Wallapop, a unos 50 km de {city}; Milanuncios, na so provincia. Facebook Marketplace entá nun ta disponible equí. Les webs con unviu, en toa España.",
     textLabel: "Describi lo que busques",
     textPlaceholder: "Describi lo que busques: qué ye y, si lo sabes, marca, modelu, talla, color, materiales…",
     textExample: "Por exemplu: «butaca de llectura de piel marrón, estilu nórdicu» o «patinete llétricu Xiaomi Pro 2».",
@@ -265,6 +274,10 @@ const ast: Dictionary = {
     ebay: {
       description: "Mercáu internacional con munchos vendedores n'España. Namái buscamos artículos usaos.",
       products: ["Electrónica", "Coleicionismu", "Recambios", "De too"],
+    },
+    facebook: {
+      description: "Los anuncios de compraventa de Facebook, ente vecinos. Buscamos cerca de la ciudá qu'escueyas.",
+      products: ["Muebles", "Llar", "Neños", "Motor", "De too"],
     },
     cashconverters: {
       description: "Tiendes de segunda mano con venta en llinia y garantía nos sos productos.",
