@@ -8,7 +8,7 @@ const ast: Dictionary = {
   meta: {
     homeTitle: "Alter · Buscador de segunda mano: Wallapop, Vinted, eBay y más",
     homeDescription:
-      "Pega un enllaz, xubi una semeya o descríbilu: Alter busca esi productu de segunda mano en Wallapop, Vinted, Milanuncios, eBay y más webs, y dízte cuánto aforres. De baldre.",
+      "Pega un enllaz, xubi una semeya o descríbilu: Alter busca esi productu de segunda mano en Wallapop, Vinted, eBay y más webs, y dízte cuánto aforres. De baldre.",
     tagline: "Segunda mano. Primera opción.",
     searchTitle: "Buscar de segunda mano per enllaz, semeya o testu",
     searchDescription:
