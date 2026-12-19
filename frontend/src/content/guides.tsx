@@ -267,7 +267,7 @@ export const GUIDES: Guide[] = [
     title: "Comprar un portátil de segunda mano: guía para acertar",
     metaTitle: "Comprar un portátil de segunda mano: qué revisar",
     description:
-      "Cómo elegir y revisar un portátil usado o reacondicionado: batería, bloqueos de cuenta, teclado, pantalla y qué especificaciones necesitas para que te dure años.",
+      "Cómo elegir y revisar un portátil usado o reacondicionado: batería, bloqueos de cuenta, teclado, pantalla y qué especificaciones necesitas para que dure años.",
     excerpt: "Qué especificaciones buscar, cómo ver el desgaste de la batería en Windows y Mac y qué probar antes de pagar.",
     published: "2026-11-27",
     modified: "2026-11-27",
@@ -592,7 +592,7 @@ export const GUIDES: Guide[] = [
     title: "Comprar ropa de segunda mano: cómo acertar con la talla y el estado",
     metaTitle: "Comprar ropa de segunda mano: talla y estado",
     description:
-      "Cómo acertar con la talla al comprar ropa y zapatillas en Vinted o Wallapop, qué revisar en las fotos, cómo detectar imitaciones de marca y cómo pagar sin riesgos.",
+      "Cómo acertar con la talla al comprar ropa y zapatillas en Vinted o Wallapop, qué revisar en las fotos, cómo detectar imitaciones y cómo pagar sin riesgos.",
     excerpt: "Medidas en plano para acertar con la talla, qué mirar en las fotos y cómo detectar imitaciones de zapatillas y bolsos.",
     published: "2026-12-03",
     modified: "2026-12-03",
@@ -881,7 +881,7 @@ export const GUIDES: Guide[] = [
     title: "Comprar muebles de segunda mano: consejos para acertar",
     metaTitle: "Comprar muebles de segunda mano: consejos",
     description:
-      "Qué revisar antes de comprar muebles usados: medidas, materiales, carcoma, chinches en sofás y colchones, y cómo organizar el transporte para no llevarte sorpresas.",
+      "Qué revisar antes de comprar muebles usados: medidas, materiales, carcoma, chinches en sofás y colchones, y cómo organizar el transporte sin sorpresas.",
     excerpt: "Medidas, materiales, cómo detectar carcoma o chinches y cómo organizar el transporte.",
     published: "2026-11-27",
     modified: "2026-11-27",
