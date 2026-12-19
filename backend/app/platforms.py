@@ -17,7 +17,8 @@ import httpx
 
 from .config import settings
 from .product_page import parse_price
-from .cities import LOCAL_RADIUS_KM, City, facebook_city_id, get_city
+from .cities import FACEBOOK_MAX_KM, LOCAL_RADIUS_KM, City, facebook_city_id, get_city
+from .geo import FACEBOOK_REGIONS, distance_km, locate
 from .schemas import Listing, PlatformLink, ProductProfile
 
 log = logging.getLogger("alter.platforms")
@@ -363,6 +364,20 @@ def _norm_facebook(item: dict) -> Listing | None:
     )
 
 
+def facebook_is_near(item: dict, city: City) -> bool:
+    """Si un anuncio de Facebook está a menos de FACEBOOK_MAX_KM de la ciudad elegida. Facebook rellena con
+    anuncios lejanos cuando hay pocos cerca. Si no se sabe dónde está, se queda: mejor un anuncio de más que
+    perder uno cercano."""
+    geo = (item.get("location") or {}).get("reverse_geocode") or {}
+    state = geo.get("state") or ""
+    if state and state not in FACEBOOK_REGIONS:
+        return True  # fuera de España (Portugal, junto a Galicia): no se puede situar
+    region = FACEBOOK_REGIONS.get(state)
+    page = ((geo.get("city_page") or {}).get("display_name") or "").split(",")[0]
+    where = locate(geo.get("city"), region) or locate(page, region)
+    return where is None or distance_km(where, (city.lat, city.lon)) <= FACEBOOK_MAX_KM
+
+
 def _milanuncios_image(url: str | None) -> str | None:
     """El scraper da la URL sin tamaño y Milanuncios responde 404: hay que pedir un 'rule'."""
     if url and "images.milanuncios.com" in url and "rule=" not in url:
@@ -647,8 +662,11 @@ def normalize_items(platform_key: str, items: list[dict], limit: int) -> list[Li
     return _normalize(platform_key, items, limit)[0]
 
 
-def _normalize(platform_key: str, items: list[dict], limit: int) -> tuple[list[Listing], int]:
-    """Anuncios normalizados (como mucho `limit`) y cuántos elementos de `items` se han leído para sacarlos."""
+def _normalize(
+    platform_key: str, items: list[dict], limit: int, keep: Callable[[dict], bool] | None = None
+) -> tuple[list[Listing], int]:
+    """Anuncios normalizados (como mucho `limit`) y cuántos elementos de `items` se han leído para sacarlos.
+    `keep` descarta anuncios en bruto (cuentan como leídos, para que «Ver más» no los vuelva a mirar)."""
     _, normalizer = ADAPTERS[platform_key]
     listings: list[Listing] = []
     seen: set[str] = set()
@@ -657,7 +675,7 @@ def _normalize(platform_key: str, items: list[dict], limit: int) -> tuple[list[L
         if len(listings) >= limit:
             break
         read += 1
-        if not isinstance(raw, dict):
+        if not isinstance(raw, dict) or (keep is not None and not keep(raw)):
             continue
         try:
             listing = normalizer(raw)
@@ -760,7 +778,10 @@ async def search_apify(
             resp.raise_for_status()
             items = resp.json()
     items = items if isinstance(items, list) else []
-    listings, read = _normalize(platform.key, items[skip:], platform.max_results)
+    keep = None
+    if platform.key in CITY_INPUTS and (chosen := get_city(city)):
+        keep = lambda raw: facebook_is_near(raw, chosen)  # noqa: E731
+    listings, read = _normalize(platform.key, items[skip:], platform.max_results, keep)
     if native:
         return Batch(listings, page=next_page, exhausted=not has_more or next_page is None)
     # Si la web ha dado menos de lo pedido y ya se ha leído todo, no tiene más.

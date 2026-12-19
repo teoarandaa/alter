@@ -24,6 +24,10 @@ from dataclasses import dataclass
 
 # Radio de búsqueda alrededor de la ciudad en las webs que lo permiten (Facebook usa el suyo, de unos 60 km).
 LOCAL_RADIUS_KM = 50
+# Facebook no deja fijar el radio y, si hay pocos anuncios cerca, rellena con otros de cualquier distancia: se
+# descartan los que están más lejos que esto (los 50 km y un margen, porque cada anuncio se sitúa en el centro
+# de su municipio). Ver geo.py.
+FACEBOOK_MAX_KM = 65
 
 
 @dataclass(frozen=True)

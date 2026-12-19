@@ -1056,3 +1056,61 @@ def test_city_reaches_local_platforms():
         assert re.fullmatch(r"\d{5}", city.postal_code), key
         assert re.fullmatch(r"[a-z_]+", city.province), key
         assert 27 < city.lat < 44 and -19 < city.lon < 5, key  # en España, Canarias incluidas
+
+
+def test_locate_spanish_places():
+    """Los municipios se encuentran en cualquiera de sus lenguas y sin tildes; si el nombre es ambiguo, no se sitúan."""
+    from app.geo import distance_km, locate, place_key
+
+    assert place_key("Cornellà de Llobregat") == "cornella de llobregat"
+    assert locate("Borriana") == locate("Burriana") is not None
+    assert locate("Eivissa") == locate("Ibiza") is not None
+    assert locate("Donostia", "59") == locate("San Sebastián", "59") is not None
+    assert locate("Getafe", "29") is not None  # municipio y núcleo a pocos km: el mismo sitio
+    assert locate("Las Arenas", "59") is None  # barrio de Getxo; la Las Arenas que hay es de Cantabria
+    assert locate("Atlántida") is None and locate(None) is None
+    madrid, barcelona = locate("Madrid", "29"), locate("Barcelona", "56")
+    assert 490 < distance_km(madrid, barcelona) < 520
+
+
+def test_facebook_far_listings_dropped():
+    """Facebook rellena con anuncios lejanos cuando hay pocos cerca: se descartan los que pasan de FACEBOOK_MAX_KM,
+    pero cuentan como leídos (para «Ver más»). Los que no se pueden situar se quedan."""
+    import json
+
+    import httpx
+
+    from app import platforms as plat
+
+    def item(i, city, state, page=""):
+        return {
+            "id": str(i), "listingUrl": f"https://www.facebook.com/marketplace/item/{i}", "marketplace_listing_title": "Mazda 3",
+            "listing_price": {"amount": "4000.00", "formatted_amount": "4000 €"},
+            "location": {"reverse_geocode": {"city": city, "state": state, "city_page": {"display_name": page}}},
+        }
+
+    raw = [
+        item(1, "Barcelona", "CT", "Barcelona, Spain"),
+        item(2, "Zaragoza", "AR", "Zaragoza, Spain"),
+        item(3, "Calvià", "IB", "SANTA PONÇA"),
+        item(4, "Viladecans", "CT", "Viladecáns, Cataluna, Spain"),
+        item(5, "Un pueblo inventado", "CT"),  # no se sabe dónde está: se queda
+        item(6, "Lleida", "CT", "Lleida"),
+        item(7, "Blanes", "CT", "Blanes"),
+    ]
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json=raw[: json.loads(request.content)["resultsLimit"]])
+
+    profile = ProductProfile(name="Mazda 3", category="coches", category_group="motor", search_queries=["mazda 3"])
+    fb = load_platforms()["facebook"]
+
+    async def run(city, offset=0):
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            return await plat.search_apify(fb, "mazda 3", client, profile, offset=offset, city=city)
+
+    batch = asyncio.run(run("barcelona"))
+    assert [l.id for l in batch.listings] == ["facebook-1", "facebook-4", "facebook-5", "facebook-7"]
+    assert batch.offset == 7  # los descartados también cuentan como leídos
+    # Con Zaragoza, al revés: solo el de Zaragoza (y el que no se puede situar).
+    assert [l.id for l in asyncio.run(run("zaragoza")).listings] == ["facebook-2", "facebook-5"]

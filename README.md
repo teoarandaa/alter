@@ -31,7 +31,9 @@ frontend/   Web en Next.js 16 + TypeScript + Tailwind + Motion
    recuerda el navegador): Wallapop, Coches.net y AutoScout24 buscan entonces a unos 50 km
    (`LOCAL_RADIUS_KM`), Milanuncios en su provincia y Facebook Marketplace alrededor de ella; eBay, Vinted y las
    tiendas de reacondicionados, que envían, en toda España. Sin ciudad no se busca en Facebook, que solo enseña
-   anuncios alrededor de una. `backend/app/cities.py` guarda los datos de cada ciudad (coordenadas, código
+   anuncios alrededor de una. Facebook no deja fijar el radio y, si encuentra pocos anuncios cerca, rellena con
+   otros de cualquier distancia: `backend/app/geo.py` sitúa el municipio de cada anuncio con los datos de
+   GeoNames (`backend/app/data/places.json.gz`) y descarta los que están a más de 65 km (`FACEBOOK_MAX_KM`). `backend/app/cities.py` guarda los datos de cada ciudad (coordenadas, código
    postal, provincia de Milanuncios e identificador numérico de Facebook, porque con un nombre que no reconoce
    busca en otra ciudad sin avisar). Están todas las capitales de provincia, Ceuta, Melilla y algunas ciudades grandes; las que Facebook
    no tiene (sin identificador conocido) se pueden elegir, pero no se busca en Facebook. La lista del buscador,
@@ -245,6 +247,12 @@ Además de las visitas, se envían estos eventos (se ven en *Events* dentro de U
 
 Nunca se envían enlaces completos, textos escritos por el usuario ni fotos. Se respeta la opción «No rastrear»
 del navegador. Cuando la web sea pública, conviene mencionarlo en una página de política de privacidad.
+
+## Datos geográficos
+
+`backend/app/data/places.json.gz` tiene los municipios de España con sus coordenadas, de
+[GeoNames](https://www.geonames.org) (licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Se
+regenera con `backend/scripts/build_places.py` (las instrucciones están en el propio script).
 
 ## Logos de las plataformas
 

@@ -108,7 +108,9 @@ Ciudad del usuario (opcional; campo `city` de las tres búsquedas, viaja en el c
 (`with_location`, `LOCATION_INPUTS` y `LOCATION_URL_PARAMS` en `platforms.py`, como el precio máximo); eBay,
 Vinted y las tiendas de reacondicionados (`NATIONWIDE`) se buscan en toda España. Facebook Marketplace
 (`needs_city` en `platforms.json`) solo se consulta con ciudad, por el identificador numérico que guarda
-`cities.py`: nunca poner en la URL algo que escriba el usuario, y comprobar con el scraper cada ciudad nueva (con
+`cities.py`; como Facebook rellena con anuncios lejanos cuando hay pocos cerca, `facebook_is_near` descarta los que
+pasan de `FACEBOOK_MAX_KM`, situando su municipio con `geo.py` (municipios de GeoNames en `app/data/places.json.gz`,
+regenerables con `backend/scripts/build_places.py`). Nunca poner en la URL de Facebook algo que escriba el usuario, y comprobar con el scraper cada ciudad nueva (con
 un nombre que no conoce, Facebook busca en otra ciudad sin avisar). Las capitales sin identificador conocido llevan
 `None`: se pueden elegir, pero no se busca en Facebook y el buscador lo avisa. El selector
 (`components/CityPicker.tsx`) es un combobox que filtra por texto sin tener en cuenta las tildes; su lista está en
