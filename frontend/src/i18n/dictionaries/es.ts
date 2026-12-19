@@ -10,14 +10,14 @@ const es = {
   meta: {
     homeTitle: "Alter · Buscador de segunda mano: Wallapop, Vinted, eBay y más",
     homeDescription:
-      "Pega un enlace, sube una foto o descríbelo: Alter busca ese producto de segunda mano en Wallapop, Vinted, Milanuncios, eBay y más webs, y te dice cuánto ahorras. Gratis.",
+      "Pega un enlace, sube una foto o descríbelo: Alter lo busca de segunda mano en Wallapop, Vinted, Milanuncios, eBay y más webs y te dice cuánto ahorras. Gratis.",
     tagline: "Segunda mano. Primera opción.",
     searchTitle: "Buscar de segunda mano por enlace, foto o texto",
     searchDescription:
       "Pega el enlace de lo que ibas a comprar nuevo, sube una foto o descríbelo y encuentra alternativas de segunda mano en Wallapop, Vinted, Milanuncios, eBay y más.",
-    platformsTitle: "{n} webs de segunda mano en España",
+    platformsTitle: "{n} webs y tiendas online de segunda mano en España",
     platformsDescription:
-      "Las {n} webs de segunda mano en las que busca Alter: Wallapop, Vinted, Milanuncios, eBay, Back Market, Vestiaire Collective y más, y qué encontrarás en cada una.",
+      "Las {n} páginas de segunda mano donde busca Alter: Wallapop, Vinted, Milanuncios, eBay, Back Market y más. Qué hay en cada una y cómo buscar en todas a la vez.",
     guidesTitle: "Guías para comprar de segunda mano",
     guidesDescription:
       "Guías prácticas para comprar de segunda mano sin sustos: cómo evitar estafas y qué revisar en móviles, consolas, electrodomésticos, ropa, cosas de bebé y más.",
