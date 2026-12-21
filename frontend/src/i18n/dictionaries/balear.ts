@@ -9,7 +9,7 @@ const balear: Dictionary = {
   meta: {
     homeTitle: "Alter · Es cercador de segona mà: Wallapop, Vinted, eBay i més",
     homeDescription:
-      "Aferra un enllaç, puja una foto o descriu-lo: Alter cerca aquest producte de segona mà a Wallapop, Vinted, Milanuncios, eBay i més webs, i et diu quant estalvies. De franc.",
+      "Aferra un enllaç, puja una foto o descriu-lo: Alter cerca aquest producte de segona mà a Wallapop, Vinted, eBay i més webs, i et diu quant estalvies. De franc.",
     tagline: "Segona mà. Primera opció.",
     searchTitle: "Cerca de segona mà per enllaç, foto o text",
     searchDescription:

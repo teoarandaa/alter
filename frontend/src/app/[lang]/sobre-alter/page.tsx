@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/sobre-alte
   const { lang } = await params;
   // Solo en castellano: en los demás idiomas la canónica es la versión en castellano.
   return pageMetadata({
-    title: "Sobre Alter",
+    title: "Qué es Alter y cómo funciona",
     description: `Qué es Alter, por qué existe y cómo funciona: un buscador gratuito que encuentra en ${PLATFORMS.length} webs de segunda mano lo que ibas a comprar nuevo.`,
     path: "/sobre-alter",
     locale: isLocale(lang) ? lang : DEFAULT_LOCALE,
