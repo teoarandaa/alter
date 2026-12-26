@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/cookies">)
   // Los textos legales solo están en castellano: en los demás idiomas la canónica es la versión en castellano.
   return pageMetadata({
     title: "Política de cookies",
-    description: "Qué cookies usa Alter, para qué sirven y cómo aceptarlas, rechazarlas o cambiar tu elección.",
+    description: "Qué cookies usa Alter (ninguna propia: solo las de la publicidad de Google, si las aceptas), para qué sirven, cuánto duran y cómo cambiar tu elección.",
     path: "/cookies",
     locale: isLocale(lang) ? lang : DEFAULT_LOCALE,
     translated: false,
