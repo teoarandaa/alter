@@ -1,18 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import JsonLd from "@/components/JsonLd";
 import TextPage from "@/components/TextPage";
 import { DEFAULT_LOCALE, isLocale } from "@/i18n/locales";
 import { getI18n } from "@/i18n/server";
 import { CONTACT_EMAIL, pageMetadata } from "@/lib/site";
+import { infoPageData } from "@/lib/structured-data";
+
+const DESCRIPTION =
+  "Cómo contactar con Alter: errores en las búsquedas, webs de segunda mano que te gustaría que incluyéramos, privacidad, prensa y colaboraciones.";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/contacto">): Promise<Metadata> {
   const { lang } = await params;
   // Solo en castellano: en los demás idiomas la canónica es la versión en castellano.
   return pageMetadata({
-    title: "Contacto",
-    description:
-      "Cómo contactar con Alter: errores en las búsquedas, webs de segunda mano que te gustaría que incluyéramos, privacidad, prensa y colaboraciones.",
+    title: "Contacto: dudas, errores y sugerencias",
+    description: DESCRIPTION,
     path: "/contacto",
     locale: isLocale(lang) ? lang : DEFAULT_LOCALE,
     translated: false,
@@ -32,6 +36,7 @@ export default async function ContactoPage() {
         </p>
       }
     >
+      <JsonLd data={infoPageData({ type: "ContactPage", name: "Contacto", description: DESCRIPTION, path: "/contacto" })} />
       <h2>Sobre qué puedes escribirnos</h2>
       <ul>
         <li>

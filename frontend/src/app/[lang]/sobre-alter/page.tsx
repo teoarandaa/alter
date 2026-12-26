@@ -1,18 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import JsonLd from "@/components/JsonLd";
 import TextPage from "@/components/TextPage";
 import { DEFAULT_LOCALE, isLocale } from "@/i18n/locales";
 import { getI18n } from "@/i18n/server";
 import { PLATFORMS } from "@/lib/platforms";
 import { CONTACT_EMAIL, pageMetadata } from "@/lib/site";
+import { infoPageData } from "@/lib/structured-data";
+
+const DESCRIPTION = `Qué es Alter, por qué existe y cómo funciona: un buscador gratuito que encuentra en ${PLATFORMS.length} webs de segunda mano lo que ibas a comprar nuevo.`;
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/sobre-alter">): Promise<Metadata> {
   const { lang } = await params;
   // Solo en castellano: en los demás idiomas la canónica es la versión en castellano.
   return pageMetadata({
     title: "Qué es Alter y cómo funciona",
-    description: `Qué es Alter, por qué existe y cómo funciona: un buscador gratuito que encuentra en ${PLATFORMS.length} webs de segunda mano lo que ibas a comprar nuevo.`,
+    description: DESCRIPTION,
     path: "/sobre-alter",
     locale: isLocale(lang) ? lang : DEFAULT_LOCALE,
     translated: false,
@@ -33,6 +37,7 @@ export default async function SobreAlterPage() {
         </p>
       }
     >
+      <JsonLd data={infoPageData({ type: "AboutPage", name: "Sobre Alter", description: DESCRIPTION, path: "/sobre-alter" })} />
       <h2>Por qué existe</h2>
       <p>
         Comprar de segunda mano tiene dos ventajas claras: sueles pagar bastante menos y cada objeto reutilizado es uno que
