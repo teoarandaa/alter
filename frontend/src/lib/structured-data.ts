@@ -104,3 +104,66 @@ export function articleData({
     isPartOf: { "@id": WEBSITE_ID },
   };
 }
+
+/** Organización en pocas líneas, para las páginas que hablan de Alter sin ser la portada. */
+function organizationRef() {
+  return { "@type": "Organization", "@id": ORG_ID, name: SITE_NAME, url: absoluteUrl("/"), email: CONTACT_EMAIL };
+}
+
+/**
+ * Página de una lista de webs de segunda mano (/plataformas): la lista, con el nombre y la dirección de cada
+ * web en el mismo orden en que se ven.
+ */
+export function platformListData({
+  name,
+  description,
+  locale,
+  platforms,
+}: {
+  name: string;
+  description: string;
+  locale: Locale;
+  platforms: { name: string; url: string }[];
+}) {
+  const url = absoluteUrl(localizedPath(locale, "/plataformas"));
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name,
+    description,
+    url,
+    inLanguage: LOCALE_INFO[locale].htmlLang,
+    isPartOf: { "@id": WEBSITE_ID },
+    publisher: { "@id": ORG_ID },
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: platforms.length,
+      itemListElement: platforms.map((p, i) => ({ "@type": "ListItem", position: i + 1, name: p.name, url: p.url })),
+    },
+  };
+}
+
+/** Páginas de texto sobre Alter que solo existen en castellano: «Sobre Alter» (AboutPage) y «Contacto» (ContactPage). */
+export function infoPageData({
+  type,
+  name,
+  description,
+  path,
+}: {
+  type: "AboutPage" | "ContactPage";
+  name: string;
+  description: string;
+  /** Ruta en castellano, que es la canónica en todos los idiomas. */
+  path: string;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": type,
+    name,
+    description,
+    url: absoluteUrl(path),
+    inLanguage: LOCALE_INFO[DEFAULT_LOCALE].htmlLang,
+    isPartOf: { "@id": WEBSITE_ID },
+    about: organizationRef(),
+  };
+}
