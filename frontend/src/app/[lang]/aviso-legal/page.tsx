@@ -10,7 +10,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/aviso-lega
   const { lang } = await params;
   // Los textos legales solo están en castellano: en los demás idiomas la canónica es la versión en castellano.
   return pageMetadata({
-    title: "Aviso legal",
+    title: "Aviso legal y condiciones de uso",
     description:
       "Quién está detrás de Alter y las condiciones de uso de la web: precisión de los resultados, enlaces a otras webs, propiedad intelectual y responsabilidad.",
     path: "/aviso-legal",

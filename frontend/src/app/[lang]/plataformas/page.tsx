@@ -3,6 +3,7 @@ import { ArrowUpRight, ChevronRight } from "lucide-react";
 import Link from "next/link";
 
 import Footer from "@/components/Footer";
+import JsonLd from "@/components/JsonLd";
 import Nav from "@/components/Nav";
 import PlatformMark from "@/components/PlatformMark";
 import Reveal from "@/components/Reveal";
@@ -12,6 +13,7 @@ import { getDictionary, getI18n } from "@/i18n/server";
 import { availableLogos } from "@/lib/logos";
 import { PLATFORM_SECTIONS, PLATFORMS } from "@/lib/platforms";
 import { pageMetadata } from "@/lib/site";
+import { platformListData } from "@/lib/structured-data";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/plataformas">): Promise<Metadata> {
   const { lang } = await params;
@@ -35,6 +37,15 @@ export default async function PlataformasPage() {
       <Nav />
 
       <main className="flex-1">
+        <JsonLd
+          data={platformListData({
+            name: fill(t.meta.platformsTitle, { n: PLATFORMS.length }),
+            description: fill(t.meta.platformsDescription, { n: PLATFORMS.length }),
+            locale,
+            platforms: PLATFORM_SECTIONS.flatMap((s) => s.platforms.map(({ name, url }) => ({ name, url }))),
+          })}
+        />
+
         {/* Cabecera */}
         <section className="bg-white px-4 pb-12 pt-20 text-center sm:px-6 sm:pb-16 sm:pt-28">
           <Reveal fade={false} className="mx-auto max-w-[760px]">
